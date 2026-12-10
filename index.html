@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d28d9">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('PWA Registered'))
+        .catch(err => console.log('PWA Failed', err));
+    });
+  }
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Next3D2</title>
+<style>
+body, html {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "Myanmar Text", sans-serif;
+    background: #f5f5f5;
+    height: 100vh;
+    overflow: hidden; 
+    overscroll-behavior-y: none; 
+}
+.screen{ 
+    display: none; 
+    padding: 12px; 
+    height: 100vh; 
+    box-sizing: border-box; 
+    overflow-y: auto; 
+    overscroll-behavior-y: contain; 
+}
+.screen.active{ display: block; }
+#screen-commission.active,
+#screen-numbers.active{
+    display: flex;
+    flex-direction: column;
+}
+#screen-home.active {
+    height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
+}
+
+.app-header{
+  background:white; 
+  height: 0; 
+  padding: 0; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+  font-size: 0; 
+}
+.app-sub{
+  display: none;
+}
+
+.card{
+  background:white;
+  border-radius:12px;
+  padding:14px;
+  box-shadow:0 0 10px rgba(0,0,0,0.08);
+  margin-bottom:14px;
+}
+.menu-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:10px;
+}
+.menu-btn{
+background:#6d28d9;
+color:white;
+border-radius:16px;
+padding:20px 8px;
+text-align:center;
+font-size:16px;
+font-weight:600;
+border:none;
+box-shadow:0 4px 10px rgba(0,0,0,0.18);
+}
+.menu-btn span{
+display:block;
+margin-top:6px;
+font-size:13px;
+opacity:.9;
+}
+.menu-btn.sent-vouchers-btn {
+    background: #059669;
+}
+
+.back-btn{
+    position: absolute; 
+    top: 15px; 
+    left: 10px;
+    z-index: 10; 
+    background: #e5e7eb; 
+    color: #6d28d9; 
+    border: none; 
+    padding: 8px 14px; 
+    border-radius:999px;
+    font-size:15px;
+}
+#screen-home .back-btn {
+    display: none;
+}
+
+h2{
+margin:4px 0 10px;
+font-size:18px;
+}
+label{
+font-size:13px;
+display:block;
+margin-bottom:6px;
+}
+input{
+width:100%;
+padding:8px;
+border-radius:8px;
+border:1px solid #cbd5e1;
+margin-top:3px;
+font-size:14px;
+}
+.number-input{
+  font-size:20px; 
+  font-weight:600;
+}
+button{ cursor:pointer; }
+.btn-primary{
+background:#6d28d9;
+color:white;
+border:none;
+border-radius:10px;
+padding:10px;
+margin-top:8px;
+width:100%;
+font-size:15px;
+}
+
+.pills{ margin-top:8px; }
+.pill{
+display:inline-flex;
+align-items:center;
+gap:6px;
+font-size:16px;
+padding:8px 12px;
+border-radius:999px;
+background:#d1fae5; 
+color:#047857; 
+margin:6px;
+font-weight:600;
+border:1px solid #6ee7b7;
+}
+.pill.active{
+background:#10b981; 
+color:white;
+}
+.pill-name{
+cursor:pointer;
+}
+.pill-action{
+background:rgba(255,255,255,0.85);
+color:#1f2937;
+border:none;
+border-radius:999px;
+padding:2px 7px;
+font-size:11px;
+font-weight:700;
+}
+.pill-action.del{
+background:#fee2e2;
+color:#b91c1c;
+}
+
+.small-label{
+font-size:11px;
+color:#6b7280;
+}
+
+.inline-field{
+display:flex;
+align-items:center;
+gap:8px;
+margin-top:6px;
+}
+.inline-field label{
+margin-bottom:0;
+white-space:nowrap;
+}
+
+.input-row-header{
+display:grid;
+grid-template-columns:1.1fr 1fr 1fr;
+gap:6px;
+margin-top:8px;
+}
+.input-row-header div{
+font-size:11px;
+color:#6b7280;
+}
+.input-row{
+display:grid;
+grid-template-columns:1.1fr 1fr 1fr;
+gap:6px;
+margin-top:4px;
+}
+.input-row input{ margin-top:0; }
+
+.number-input.active{
+border-color:#2563eb;
+box-shadow:0 0 0 1px #2563eb;
+}
+
+.keypad{
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+}
+.keypad button{
+    padding: 10px 0;
+    font-size: 20px;
+    border: none;
+    border-radius: 6px;
+    background: #00838f;
+    color: #fff;
+    font-weight: 600;
+}
+
+.keypad .green{ background:#2e7d32; }
+.keypad .orange{ background:#ef6c00; }
+.keypad .purple{ background:#6d28d9; }
+.keypad .yellow{ background:#fbbf24; color:#000; font-weight:700; }
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:14px; 
+margin-top:8px;
+}
+th,td{
+border-bottom:1px solid #e5e7eb;
+padding:6px 4px;
+text-align:center;
+}
+.records-table tbody td:nth-child(2){ 
+    font-weight: 700; 
+    font-size: 18px; 
+    text-align: left;
+} 
+.records-table tbody td:nth-child(3),
+.records-table tbody td:nth-child(4){
+    font-weight: 600;
+    font-size: 16px;
+}
+table th:nth-child(3),
+table th:nth-child(4),
+table td:nth-child(3),
+table td:nth-child(4){
+text-align:right;
+}
+.records-table tfoot {
+    display: none;
+}
+.total-box{
+margin-top:6px;
+padding:6px 8px;
+border-radius:8px;
+border:1px solid #cbd5e1;
+font-size:14px;
+font-weight:600;
+text-align:right;
+}
+
+.voucher-group{
+border:1px solid #1f2937; 
+border-radius:10px;
+padding:8px;
+margin-bottom:14px;
+}
+.voucher-group-header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:6px 8px; 
+background:#4b5563; 
+border-radius:6px;
+cursor:pointer;
+}
+.voucher-group-title{
+font-size:14px;
+font-weight:600;
+color:white; 
+}
+.voucher-group-body{
+margin-top:6px;
+display:none;
+}
+.voucher-group.open .voucher-group-body{
+display:block;
+}
+.voucher-img{
+width:100%;
+max-width:360px;
+border-radius:8px;
+}
+#voucher-preview {
+    position: absolute;
+    left: -9999px;
+    width: 600px;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 20px;
+    font-family: 'Segoe UI', sans-serif;
+    color: #f8fafc;
+}
+
+.v-brand {
+    text-align: center;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #38bdf8;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+.v-comm-name {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #a7f3d0;
+    margin-bottom: 15px;
+    background: rgba(16, 185, 129, 0.15);
+    padding: 4px 12px;
+    border-radius: 8px;
+    display: inline-block;
+}
+.v-header-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.v-buyer-name {
+    font-size: 40px;
+    font-weight: 800;
+    color: #f472b6;
+}
+
+.v-date {
+    font-size: 26px;
+    color: #94c3b8;
+}
+
+.v-item-card {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 6px 20px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 38px; 
+}
+
+.v-num {
+    font-size: 50px;
+    font-weight: 700;
+    color: #36bdf8;
+    min-width: 85px;
+}
+
+.v-amount-grid {
+    display: grid;
+    grid-template-columns: 120px 55px 20px 120px 55px;
+    column-gap: 10px;
+    align-items: center;
+    font-size: 50px;
+    font-weight: 700;
+    color: #f1f5f9;
+}
+
+.v-right {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+}
+
+.v-label {
+    font-size: 15px;
+    font-weight: normal;
+    color: #ff99cc;
+    text-align: left;
+    padding-left: 5px;
+}
+
+.v-x {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 50px;
+}
+
+.v-total-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #0f172a;
+}
+
+.v-total-label {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.v-total-value {
+    font-size: 40px;
+    font-weight: 700;
+}
+
+.v-footer-msg {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #64748b;
+    font-style: italic;
+}
+
+.voucher-item{
+margin-top:8px;
+border-radius:8px;
+border:2px solid transparent;
+padding:4px;
+position:relative;
+}
+.voucher-item.selected{
+border-color:#f97316;
+}
+.voucher-actions{
+margin-top:4px;
+display: flex;
+gap: 8px;
+margin-bottom: 8px;
+}
+.voucher-actions button {
+    flex-grow: 1;
+    margin-top: 0;
+}
+
+.delete-voucher-btn{
+position:absolute;
+top:8px;
+right:8px;
+background:#dc2626;
+color:white;
+border:none;
+border-radius:999px;
+width:24px;
+height:24px;
+font-size:12px;
+font-weight:bold;
+line-height:1;
+padding:0;
+z-index:10;
+}
+.voucher-group.sent .voucher-group-header {
+    background: #059669;
+}
+
+.history-item{
+border:1px solid #d4d4d4;
+border-radius:10px;
+padding:8px;
+margin-bottom:10px;
+}
+.history-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:6px 8px; 
+background:#e5e7eb; 
+border-radius:6px;
+cursor:pointer;
+}
+.history-date{
+font-size:13px; 
+font-weight:600; 
+color:#374151; 
+}
+.history-body{
+margin-top:6px;
+display:none;
+}
+.history-item.open .history-body{
+display:block;
+}
+.history-table{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+}
+.history-table th,
+.history-table td{
+border:1px solid #374151; 
+padding:4px;
+text-align:left;
+}
+.history-table th{ background:#f3f4f6; }
+.history-table textarea{ 
+margin:0;
+white-space:pre;
+font-family:monospace;
+width:100%;
+min-height:180px; 
+border:none;
+resize:none;
+font-size:14px; 
+overflow:auto;
+}
+
+.groups-box{
+    border:1px solid #9ca3af;
+    border-radius:8px;
+    padding:6px;
+    margin-top:8px;
+    flex-grow: 1; 
+    margin-bottom: 0px; 
+    display: flex; 
+    flex-direction: column;
+}
+.groups-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    flex-grow: 1;
+}
+.groups-table th,
+.groups-table td{
+    border:1px solid #9ca3af;
+    padding: 4px;
+    vertical-align: top;
+    flex-grow: 1;
+}
+.groups-table th{ background:#f3f4f6; }
+.groups-table textarea{
+    width:100%;
+    min-height: 250px; 
+    height: 100%;
+    border:none;
+    resize:none;
+    font-family:monospace;
+    font-size: 18px; 
+    white-space:nowrap;
+    overflow:auto;
+    padding: 2px;
+}
+
+#groups-main-card > .history-item > .groups-box:nth-child(2),
+#groups-main-card > .history-item > .groups-box:nth-child(3) {
+    flex-grow: 1;
+    margin-bottom: 0px; 
+    display: flex; 
+    flex-direction: column;
+}
+#groups-main-card textarea {
+    font-size: 18px; 
+}
+
+.settings-btn{
+width:100%;
+padding:10px;
+margin-top:8px;
+border-radius:8px;
+border:1px solid #d4d4d4;
+background:#f9fafb;
+font-size:14px;
+text-align:left;
+}
+
+#commission-top-header,
+#history-top-header,
+#voucher-top-header,
+#groups-top-header,
+#settings-top-header { 
+    position:fixed; 
+    top:0; 
+    left:0; 
+    right:0; 
+    background:white; 
+    z-index:50; 
+    box-shadow:0 2px 4px rgba(0,0,0,0.05); 
+    padding:10px;
+    height: 50px; 
+    box-sizing: border-box;
+}
+
+#screen-commission.active {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+#records-section {
+    height: calc(100vh - 50px - 12px); 
+    overflow-y: auto; 
+    display: flex; 
+    flex-direction: column;
+    padding-top: 50px; 
+    margin-top: -15px; 
+    box-sizing: border-box; 
+}
+#commission-selection-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 30px;
+}
+
+.records-scroll-container {
+    overflow-y: auto;
+    margin-bottom: 6px; 
+    flex-grow: 1; 
+    min-height: 100px; 
+}
+.seller-name-info {
+    display: none; 
+}
+#num-keypad {
+    margin-top: auto; 
+}
+
+#screen-history .card {
+    margin-top: 50px; 
+    padding-top: 0; 
+}
+#history-title-in-header {
+    position: absolute;
+    top: 15px !important; 
+    right: 30px !important; 
+    font-weight: 700 !important;
+    font-size: 20px !important; 
+    color: #6d28d9 !important;
+}
+
+#screen-vouchers .card {
+    margin-top: 50px; 
+    padding-top: 0; 
+}
+#voucher-title-in-header {
+    display: none; 
+}
+
+#screen-numbers.active {
+    height: 100vh;
+    overflow-y: hidden; 
+    display: flex;
+    flex-direction: column;
+    padding-top: 50px; 
+    padding-bottom: 12px; 
+    box-sizing: border-box; 
+}
+
+#groups-main-card {
+    flex-grow: 1; 
+    display: flex;
+    flex-direction: column;
+    padding: 14px; 
+    margin-top: 0 !important; 
+    margin-bottom: 0; 
+    overflow-y: auto; 
+}
+#current-groups-box-container {
+    flex-grow: 1; 
+    display: flex;
+    flex-direction: column;
+    overflow-y: visible;
+    margin-bottom: 4px;
+}
+#groups-title-in-header {
+    position: absolute; 
+    top: 15px; 
+    right: 30px; 
+    font-weight: 700; 
+    font-size: 20px; 
+    color: #6d28d9;
+}
+
+.tab-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+.tab-btn {
+    flex: 1;
+    white-space: nowrap;
+    padding: 8px 4px;
+    background: #e5e7eb;
+    border: none;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.tab-btn.active {
+    background: #6d28d9;
+    color: white;
+}
+.limit-input-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff3e0;
+    padding: 8px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ffb74d;
+}
+.limit-input-box label { margin: 0; font-weight: bold; }
+.limit-input-box input { margin: 0; width: 80px; text-align: center; }
+#sales-ledger-list {
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+    background: white; padding: 16px; border-radius: 12px; width: 90%; max-width: 400px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<!-- Independent local owner setup -->
+<div id="activation-gate" style="position:fixed; inset:0; background:#ffffff; z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:sans-serif; overflow:auto;">
+    <div style="background:white; padding:32px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.1); text-align:center; width:min(350px,80vw); box-sizing:border-box;">
+        <h2 style="color:#333;">Next3D Security</h2>
+        <p id="owner-instruction" style="color:#666;">ကိုယ်ပိုင်အသုံးပြုခွင့်</p>
+        <form id="owner-form">
+            <input id="owner-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Password" style="width:100%;box-sizing:border-box;padding:12px;margin:0 0 12px;border:1px solid #cbd5e1;border-radius:8px;">
+            <input id="owner-confirm" type="password" autocomplete="new-password" placeholder="Password အတည်ပြုရန်" style="display:none;width:100%;box-sizing:border-box;padding:12px;margin:0 0 12px;border:1px solid #cbd5e1;border-radius:8px;">
+            <button id="owner-submit" type="submit" style="background:#6d28d9;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:14px;width:100%;">ဝင်ရန်</button>
+        </form>
+        <p id="act-waiting" role="status" aria-live="polite" style="color:#b45309;font-size:14px;font-weight:bold;"></p>
+    </div>
+</div>
+
+<!-- [၂] ပင်မဆော့ဝဲ Container (ခွင့်ပြုချက်ရမှ ပွင့်မည်) -->
+<div id="original-software-container" style="display:none;">
+
+<div class="app-header">Next3D (3D စရင်း ဆော့ဝဲ)</div>
+<div class="app-sub" id="today-text"></div>
+
+<div class="screen active" id="screen-home">
+  <div class="card">
+    <h2>မူလ မီနူး</h2>
+    <div class="menu-grid">
+      <button class="menu-btn" onclick="openScreen('commission')">
+        ကော်မရှင်
+        <span>ကော်မရှင် စာရင်း</span>
+      </button>
+      <button class="menu-btn" onclick="openScreen('numbers')">
+        ဂဏန်းအုပ်စုများ
+        <span>Auto အုပ်စု ၄ စု</span>
+      </button>
+      <button class="menu-btn" onclick="openScreen('vouchers')">
+        ဘောင်ချာ
+        <span>မပို့ရသေးသော ဘောင်ချာများ</span>
+      </button>
+      <button class="menu-btn sent-vouchers-btn" onclick="openScreen('vouchers-sent')">
+        ဘောင်ချာမှတ်တမ်း
+        <span>ပို့ပြီး ဘောင်ချာများ</span>
+      </button>
+      <button class="menu-btn" style="background:#0284c7;" onclick="openScreen('text-vouchers')">
+       Text ဘောင်ချာများ
+      <span>Paste လုပ်ထားသော စာရင်းများ</span>
+      </button>
+      <button class="menu-btn" onclick="openScreen('history')">
+        မှတ်တမ်း
+        <span>တင်ထားပြီး အုပ်စု စာရင်း</span>
+      </button>
+        <button class="menu-btn" style="background:#db2777;" onclick="openScreen('checker')">
+        ပေါက်သီးစစ်ရန်
+        <span>ဂဏန်းထည့်၍ ပေါက်ကြေးကြည့်ရန်</span>
+      </button>    
+      <button class="menu-btn" onclick="openScreen('settings')">
+        ဆက်တင်
+        <span>Language / Reset</span>
+      </button>
+      <button class="menu-btn" style="background:#4b5563;" onclick="openScreen('half-pay')">
+        တစ်ဝက်ရော်ဂဏန်း
+        <span>လျော့ဂဏန်းများ သတ်မှတ်ရန်</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-commission" style="position: relative;">
+  <div id="commission-top-header" style="position: relative; width: 100%; height: 50px; background-color: white; border-bottom: 1px solid #ddd; display: block;">
+    
+    <button class="back-btn" onclick="openScreen('home')" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 10;"> Back</button>
+
+    <div id="header-extra-controls" style="display:none; position: absolute; left: 85px; right: 15px; top: 50%; transform: translateY(-50%); align-items: center; justify-content: space-between;">
+        <div style="text-align: center; width: 60px; flex-shrink: 0;">
+            <span style="font-size: 10px; display: block; color: #6d28d9; line-height: 1; white-space: nowrap;">အပိုစောင်း %</span>
+            <input type="number" id="extra-percent" value="0" oninput="updateExtraPercent()" 
+                   style="width: 100%; text-align: center; border: 2px solid #059669; border-radius: 8px; font-weight: bold; font-size: 15px; padding: 2px 0;">
+        </div>
+
+        <button onclick="openPasteModal()" style="background:#0284c7; color:white; border:none; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:bold; height:32px; flex-shrink: 0;">
+            Paste
+        </button>
+
+        <div id="patient-title-in-header" style="font-weight: bold; color: #6d28d9; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; text-align: right;"></div>
+    </div>
+  </div>
+  
+  <div class="card" id="commission-selection-card" style="margin-top:20px; padding-top:14px;">
+    <div class="small-label">ကော်မရှင် နာမည်ကို ဒီနေရာမှာ Save လုပ်ပါ</div>
+    <label>
+      ကော်မရှင်
+      <input id="patient-name">
+    </label>
+    <button class="btn-primary" onclick="addPatient()">Save</button>
+    <div class="pills" id="patient-list" style="flex-grow:1; overflow-y:auto;"></div>
+  </div>
+
+  <div class="card" id="records-section" style="display:none;">
+    <div id="name-date-row" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 0px;">
+        <div class="inline-field" style="flex-grow: 1; margin-top: 0;">
+            <label for="buyer-name" style="margin-bottom: 2px;">အမည်</label> 
+            <input id="buyer-name" style="width: 100%;"> 
+        </div>
+        <div id="date-display-container" style="position: static; margin-left: 10px; margin-bottom: 12px;">
+            <div id="entry-date-small" style="font-size: 11px; color: #4b5563; font-weight: 600;"></div>
+        </div>
+    </div>
+    
+    <div class="inline-field" style="display:none;">
+      <div id="entry-date" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;"></div>
+    </div>
+    
+    <div class="records-scroll-container">
+        <table class="records-table">
+          <tbody id="records-table"></tbody>
+          <tfoot>
+            <tr>
+              <th colspan="2" style="text-align:left;">စုစုပေါင်း</th> 
+              <th id="sum1">0</th>
+              <th id="sum2">0</th>
+              <th></th>
+            </tr>
+          </tfoot>
+        </table>
+    </div> 
+    
+    <div class="total-box">
+      စုစုပေါင်း = <span id="sumAll">0</span>
+    </div>
+
+    <div class="input-row">
+      <input id="num" class="number-input" maxlength="3" readonly data-first-key="true"> 
+      <input id="v1" class="number-input" readonly data-first-key="true">
+      <input id="v2" class="number-input" readonly data-first-key="true">
+    </div>
+    
+    <div id="num-keypad" class="keypad">
+      <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="green" data-action="round">R</button>
+      <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="green" data-key="/">/</button>
+      <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="yellow" data-action="m">M</button>
+      <button class="orange" data-action="clear">ရှင်းပါ</button><button data-key="0">0</button><button data-key="00">00</button><button class="purple" data-action="ok">Add</button>
+    </div>
+    
+    <button class="btn-primary" onclick="makeVoucher()">ဘောင်ချာ ထုတ်မယ်</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="paste-modal">
+  <div class="modal-box">
+    <h3 style="margin-top:0; color:#6d28d9; font-size:16px;">အုပ်စုရွေးချယ်ပြီး Paste ထည့်ရန်</h3>
+    
+    <div style="margin-bottom:12px;">
+      <label style="font-weight:bold; margin-bottom:4px;">၁။ အုပ်စု ရွေးပါ</label>
+      <select id="paste-group-select" onchange="onPasteGroupSelected()" style="width:100%; padding:8px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px;">
+        <option value="">-- အုပ်စု ရွေးချယ်ပါ --</option>
+        <option value="သုံးလုံး ဒဲ့">သုံးလုံး ဒဲ့</option>
+        <option value="သုံးလုံး တွတ်">သုံးလုံး တွတ်</option>
+        <option value="နှစ်လုံး ပေါ်">နှစ်လုံး ပေါ်</option>
+        <option value="နှစ်လုံး အောက်">နှစ်လုံး အောက်</option>
+        <option value="ဝက်ရော်">ဝက်ရော်</option>
+      </select>
+    </div>
+
+    <div id="paste-input-container" style="display:none;">
+      <label style="font-weight:bold; margin-bottom:4px;">၂။ ဂဏန်းနှင့် တန်ဖိုးများ Paste ထည့်ရန်</label>
+      <p style="font-size:11px; color:#6b7280; margin-bottom:8px;">ဥပမာ: 123=1000 သို့မဟုတ် 123-1000 (တစ်ကြောင်းချင်းစီ)</p>
+      <textarea id="paste-text-input" rows="8" placeholder="123=1000&#10;456=500&#10;78=1000" style="font-family:monospace; width:100%; padding:8px; border-radius:8px; border:1px solid #cbd5e1;"></textarea>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:10px;">
+        <button onclick="closePasteModal()" style="flex:1; background:#9ca3af; color:white; border:none; padding:8px; border-radius:6px; font-weight:bold;">ပိတ်မည်</button>
+        <button id="paste-submit-btn" onclick="processPastedText()" style="flex:1; background:#059669; color:white; border:none; padding:8px; border-radius:6px; font-weight:bold; display:none;">ထည့်မည်</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-vouchers">
+  <div id="voucher-top-header">
+    <button class="back-btn" onclick="openScreen('home')"> Back</button>
+    <div id="voucher-title-in-header"></div>
+  </div>
+  <div class="card" style="margin-top:50px; padding-top:0;">
+    <div class="voucher-actions">
+      <button class="btn-primary" id="move-selected-btn" onclick="moveSelectedVouchers()" disabled>ရွှေ့မည်</button>
+      <button class="btn-primary" id="share-selected-btn" onclick="shareSelectedVouchers()" disabled>ပို့မည်</button>
+    </div>
+    <div id="voucher-list"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-vouchers-sent">
+    <div id="voucher-sent-top-header">
+        <button class="back-btn" onclick="openScreen('home')"> Back</button>
+        <div style="position: absolute; top: 15px; right: 30px; font-weight: 700; font-size: 20px; color: #6d28d9;">ဘောင်ချာမှတ်တမ်း</div>
+    </div>
+    
+    <div class="card" style="margin-top:50px; padding:10px; background: transparent; box-shadow: none;">
+        <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+            <button id="btn-show-sales" class="btn-primary" style="flex: 1; background: #6d28d9;" onclick="toggleSentView('sales')">အရောင်းစာရင်း</button>
+            <button id="btn-show-vouchers" class="btn-primary" style="flex: 1; background: #e5e7eb; color: #374151;" onclick="toggleSentView('vouchers')">ဘောင်ချာများ</button>
+        </div>
+
+        <div style="height: 75vh; overflow-y: auto; padding-bottom: 50px;">
+            <div id="view-sales-summary">
+                <div id="sales-ledger-list"></div>
+            </div>
+            <div id="view-vouchers-list" style="display: none;">
+                <div id="voucher-list-sent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen-numbers">
+  <div id="groups-top-header">
+    <button class="back-btn" onclick="openScreen('home')"> Back</button>
+    <div id="groups-title-in-header">ဂဏန်းအုပ်စုများ</div>
+  </div>
+  <div class="card" id="groups-main-card">
+    <div class="tab-row">
+        <button class="tab-btn active" onclick="switchGroupTab(1)">သုံးလုံး ဒဲ့</button>
+        <button class="tab-btn" onclick="switchGroupTab(2)">သုံးလုံး တွတ်</button>
+        <button class="tab-btn" onclick="switchGroupTab(3)">နှစ်လုံး ပေါ်</button>
+        <button class="tab-btn" onclick="switchGroupTab(4)">နှစ်လုံး အောက်</button>
+        <button class="tab-btn" id="tab-btn-5" onclick="switchGroupTab(5)">ဝက်ရော်</button>
+    </div>
+
+    <div class="limit-input-box">
+        <label>Limit သတ်မှတ်ရန်:</label>
+        <input type="number" id="current-group-limit" oninput="updateLimitValue(this.value)" placeholder="0">
+    </div>
+
+    <div class="history-item" id="current-groups-box-container" style="display: flex; flex-direction: column;">
+      <div class="history-date" id="current-groups-date-header"></div>
+      <div id="single-group-view" style="flex-grow: 1; display: flex; flex-direction: column;"></div>
+    </div>
+    <button class="btn-primary" id="submit-groups-btn" onclick="submitNumberGroups()">တင်မည်</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-history">
+  <div id="history-top-header">
+    <button class="back-btn" onclick="openScreen('home')"> Back</button>
+    <div id="history-title-in-header">မှတ်တမ်း</div>
+  </div>
+  <div class="card" style="margin-top:50px; padding-top:0;">
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-settings">
+  <div id="settings-top-header">
+    <button class="back-btn" onclick="openScreen('home')"> Back</button>
+    <div id="settings-title-in-header" style="position: absolute; top: 15px; right: 30px; font-weight: 700; font-size: 20px; color: #6d28d9;">ဆက်တင်</div>
+  </div>
+  <div class="card" style="margin-top:50px; padding-top:0;">
+    <button class="settings-btn" onclick="setLanguage('my')">ဘာသာ (မြန်မာ)</button>
+    <button class="settings-btn" onclick="setLanguage('en')">Language (English)</button>
+    <button class="settings-btn" style="border-color:#f97373;color:#b91c1c;" onclick="resetAll()"> Data Reset (ဒေတာအားလုံး ဖျက်မယ်)</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-checker">
+  <div style="position:fixed; top:0; left:0; right:0; background:#fff; z-index:100; padding:15px; display:flex; align-items:center; border-bottom:1px solid #eee;">
+    <button onclick="openScreen('home')" style="background:#f1f5f9; border:none; padding:8px 12px; border-radius:8px; color:#64748b; font-weight:bold;">  Back </button>
+    <div style="flex-grow:1; text-align:center; font-size:18px; font-weight:bold; color:#db2777; margin-right:60px;">ပေါက်သီးစစ်ဆေးခြင်း</div>
+  </div>
+
+  <div style="padding:15px; margin-top:70px;">
+    <div class="card" style="border-radius:12px; border:none; box-shadow:0 2px 8px rgba(0,0,0,0.05); padding:15px; margin-bottom:15px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:bold; color:#334155;">၃ လုံး (ဒဲ့/တွတ်)</span>
+        <button onclick="clearWinnerData('3D')" style="font-size:11px; color:#ef4444; border:none; background:none;">ဖျက်ရန်</button>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <input type="number" id="win-3d" placeholder="၃ လုံးဂဏန်း" style="flex-grow:1; font-size:20px; text-align:center; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+        <button onclick="check3DWinners()" style="background:#db2777; color:white; border:none; border-radius:10px; padding:0 20px; font-weight:bold;">စစ်မည်</button>
+      </div>
+      <div id="winning-results-area-3d" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" style="border-radius:12px; border:none; box-shadow:0 2px 8px rgba(0,0,0,0.05); padding:15px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:bold; color:#334155;">၂ လုံး (အပေါ်/အောက်)</span>
+        <button onclick="clearWinnerData('2D')" style="font-size:11px; color:#ef4444; border:none; background:none;">ဖျက်ရန်</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom:10px;">
+        <input type="number" id="win-2d-top" placeholder="အပေါ်" style="font-size:18px; text-align:center; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+        <input type="number" id="win-2d-bottom" placeholder="အောက်" style="font-size:18px; text-align:center; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
+      </div>
+      <button onclick="check2DWinners()" style="width:100%; background:#059669; color:white; border:none; border-radius:10px; padding:12px; font-weight:bold;">၂ လုံး စစ်ဆေးမည်</button>
+      <div id="winning-results-area-2d" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-half-pay">
+  <div id="half-pay-top-header" style="position:fixed; top:0; left:0; right:0; background:white; z-index:50; padding:10px; height: 50px; border-bottom:1px solid #ddd; display:flex; align-items:center;">
+    <button class="back-btn" onclick="openScreen('home')" style="padding: 5px 15px;"> Back</button>
+    <div style="flex-grow:1; text-align:center; font-weight: 700; font-size: 20px; color: #6d28d9;">ဝက်ရော်ဂဏန်းများ</div>
+  </div>
+  
+  <div style="padding:15px; margin-top:60px;">
+    <div class="card" style="padding:15px; border-radius:12px; background:white; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+      <label style="display:block; margin-bottom:10px; font-weight:bold; color:#333;">လျော့ဂဏန်းများ (ကော်မာ ခံရေးပါ)</label>
+      <textarea id="half-pay-input" style="width:100%; height:350px; border:1px solid #cbd5e1; border-radius:8px; padding:12px; font-size:18px; line-height:1.5;" placeholder="ဥပမာ - 123, 45, 098"></textarea>
+      <button class="btn-primary" style="margin-top:15px; width:100%; padding:12px; background:#6d28d9; color:white; border:none; border-radius:8px; font-weight:bold;" onclick="saveHalfPayList()">စာရင်းသိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-text-vouchers">
+  <div id="text-voucher-top-header" style="position:fixed; top:0; left:0; right:0; background:white; z-index:50; padding:10px; height:50px; border-bottom:1px solid #ddd; display:flex; align-items:center;">
+    <button class="back-btn" onclick="openScreen('home')"> Back</button>
+    <div style="position: absolute; top: 15px; right: 30px; font-weight: 700; font-size: 20px; color: #6d28d9;">Text ဘောင်ချာများ</div>
+  </div>
+  <div class="card" style="margin-top:50px; padding:10px;">
+    <div id="text-voucher-list"></div>
+  </div>
+</div>
+
+<div id="voucher-preview"></div>
+
+</div> <!-- original-software-container ပိတ်သည့်နေရာ -->
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+/* ---------- STATE ---------- */
+var patients = [];
+var patientsData = [];
+var recordsByIndex = [];
+var vouchers = [];
+var sentVouchers = [];
+var textVouchers = [];
+var numberGroups = [];
+var halfPayList = [];
+
+var current = null;
+var group3_v1 = [];
+var group3_v2 = [];
+var group2_v1 = [];
+var group2_v2 = [];
+var activeNumberInput = null;
+var currentLanguage = "my";
+var selectedVoucherIds = [];
+var isMakingVoucher = false;
+
+var activeGroupTab = 1;
+var groupLimits = { col1: 0, col2: 0, col3: 0, col4: 0 };
+
+/* ---------- UTIL ---------- */
+function setToday(){
+var now = new Date();
+var opt = {year:"numeric",month:"long",day:"numeric"};
+document.getElementById("today-text").innerText = "ယနေ့ - " + now.toLocaleDateString("en-GB", opt);
+document.getElementById("entry-date").innerText = now.toLocaleDateString("en-GB");
+document.getElementById("entry-date-small").innerText = now.toLocaleDateString("en-GB"); 
+}
+function getPermutationsOf3(s){
+s = String(s || "").trim();
+if (s.length !== 3) return [];
+var a=s[0],b=s[1],c=s[2];
+var arr=[a+b+c,a+c+b,b+a+c,b+c+a,c+a+b,c+b+a];
+var seen={},out=[];
+for(var i=0;i<arr.length;i++){
+if(!seen[arr[i]]){ seen[arr[i]]=true; out.push(arr[i]); }
+}
+return out;
+}
+function perm2(s){
+s = String(s || "").trim();
+if (s.length !== 2) return [];
+return s[0]===s[1] ? [s] : [s, s[1]+s[0]];
+}
+function ensureVoucherIds(list){
+if (!Array.isArray(list)) return;
+for (var i = 0; i < list.length; i++){
+    if (!list[i].id){
+        list[i].id = "v_" + Date.now() + "_" + i + "_" + Math.random().toString(36).substr(2, 6);
+    }
+}
+}
+
+/* ---------- INDEXEDDB PERSISTENCE ---------- */
+const DB_NAME = "Next3D_Database";
+const STORE_NAME = "AppState";
+
+function openDB() {
+    return new Promise((resolve, reject) => {
+        let request = indexedDB.open(DB_NAME, 3);
+        request.onupgradeneeded = (e) => {
+            let db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+            }
+        };
+        request.onsuccess = (e) => resolve(e.target.result);
+        request.onerror = (e) => reject(e.target.error);
+    });
+}
+
+async function saveState() {
+    var state = {
+        patients: patients,
+        patientsData: patientsData,
+        recordsByIndex: recordsByIndex,
+        vouchers: vouchers,
+        sentVouchers: sentVouchers,
+        textVouchers: textVouchers,
+        numberGroups: numberGroups,
+        current: current,
+        group3_v1: group3_v1,
+        group3_v2: group3_v2,
+        group2_v1: group2_v1,
+        group2_v2: group2_v2,
+        language: currentLanguage,
+        groupLimits: groupLimits,
+        halfPayList: halfPayList
+    };
+    try {
+        let db = await openDB();
+        let tx = db.transaction(STORE_NAME, "readwrite");
+        let store = tx.objectStore(STORE_NAME);
+        store.put(state, "current_data");
+    } catch (e) {
+        console.error("Save error:", e);
+    }
+}
+
+async function loadState() {
+    try {
+        let db = await openDB();
+        return new Promise((resolve, reject) => {
+            let tx = db.transaction(STORE_NAME, "readonly");
+            let store = tx.objectStore(STORE_NAME);
+            let request = store.get("current_data");
+
+            request.onsuccess = () => {
+                let st = request.result;
+                if (st) {
+                    patients = st.patients || [];
+                    patientsData = st.patientsData || [];
+                    while(patientsData.length < patients.length) {
+                        patientsData.push({ extraPercent: 0 });
+                    }
+                    recordsByIndex = st.recordsByIndex || [];
+                    while(recordsByIndex.length < patients.length) {
+                        recordsByIndex.push([]);
+                    }
+                    vouchers = st.vouchers || [];
+                    sentVouchers = st.sentVouchers || [];
+                    ensureVoucherIds(vouchers);
+                    ensureVoucherIds(sentVouchers);
+                    textVouchers = st.textVouchers || [];
+                    numberGroups = st.numberGroups || [];
+                    current = (typeof st.current === "number" && st.current >= 0 && st.current < patients.length) ? st.current : null;
+                    group3_v1 = st.group3_v1 || [];
+                    group3_v2 = st.group3_v2 || [];
+                    group2_v1 = st.group2_v1 || [];
+                    group2_v2 = st.group2_v2 || [];
+                    currentLanguage = st.language || "my";
+                    groupLimits = st.groupLimits || { col1: 0, col2: 0, col3: 0, col4: 0 };
+                    halfPayList = (st.halfPayList || []).map(x => String(x).trim()).filter(Boolean);
+                    
+                    if(document.getElementById("half-pay-input")) {
+                        document.getElementById("half-pay-input").value = halfPayList.join(', ');
+                    }
+
+                    applyLanguage();
+                    renderPatients();
+                    renderTextVouchers();
+                    recalculateAutoGroups(false);
+                    renderHistory();
+                    if(current !== null && patients[current]) selectPatient(current);
+                }
+                resolve();
+            };
+            request.onerror = (e) => reject(e.target.error);
+        });
+    } catch (e) {
+        console.error("Load error:", e);
+    }
+}
+
+async function resetAll() {
+    if (confirm("ဒေတာ အားလုံး ဖျက်မလား?")) {
+        try {
+            localStorage.removeItem('lastWin3D');
+            localStorage.removeItem('lastWin2DTop');
+            localStorage.removeItem('lastWin2DBottom');
+            let db = await openDB();
+            let tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => location.reload();
+        } catch (e) {
+            console.error("Reset error:", e);
+        }
+    }
+}
+
+window.addEventListener('scroll', function() {
+    if (window.scrollY < 0) {
+        window.scrollTo(0, 0);
+    }
+}, { passive: true });
+
+function restoreSavedWinners(){
+    const s3d = localStorage.getItem('lastWin3D');
+    const s2dT = localStorage.getItem('lastWin2DTop');
+    const s2dB = localStorage.getItem('lastWin2DBottom');
+
+    if (s3d && document.getElementById("win-3d")) {
+        document.getElementById("win-3d").value = s3d;
+        check3DWinners(false);
+    }
+    if ((s2dT || s2dB) && document.getElementById("win-2d-top")) {
+        document.getElementById("win-2d-top").value = s2dT || "";
+        document.getElementById("win-2d-bottom").value = s2dB || "";
+        check2DWinners(false);
+    }
+}
+
+async function initApp() {
+    setToday();
+    setupKeypad();
+    await loadState();
+    restoreSavedWinners();
+    openScreen('home');
+    startAuthListener();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    initApp();
+});
+
+/* ---------- SETTINGS ---------- */
+function applyLanguage(){
+var header = document.querySelector(".app-header");
+header.textContent = currentLanguage==="en" ? "Next3D (3D Ledger Software)" : "Next3D (3D စရင်း ဆော့ဝဲ)";
+}
+function setLanguage(lang){
+currentLanguage = lang;
+applyLanguage();
+saveState();
+}
+
+/* ---------- NAV ---------- */
+function openScreen(name){
+var screens=document.getElementsByClassName("screen");
+for(var i=0;i<screens.length;i++){ screens[i].classList.remove("active"); }
+document.getElementById("screen-"+name).classList.add("active");
+if(name==="commission"){
+    document.getElementById("commission-selection-card").style.display="block";
+    document.getElementById("records-section").style.display="none";
+    document.getElementById("header-extra-controls").style.display="none";
+    current = null;
+    renderPatients(); 
+}
+if(name==="vouchers") renderVouchers(vouchers, false);
+if(name==="vouchers-sent") renderVouchers(sentVouchers, true);
+if(name==="text-vouchers") renderTextVouchers();
+if(name==="history") renderHistory();
+if(name==="numbers") updateNumberGroupsScreen();
+}
+
+/* ---------- PATIENTS & PER-PATIENT EXTRA PERCENT ---------- */
+function updateExtraPercent() {
+    if (current === null) return;
+    let val = parseFloat(document.getElementById("extra-percent").value) || 0;
+    if (!patientsData[current]) patientsData[current] = {};
+    patientsData[current].extraPercent = val;
+    saveState();
+    recalculateAutoGroups(false);
+}
+
+function addPatient(){
+var input=document.getElementById("patient-name");
+var name=input.value.trim();
+if(!name){ alert("ကော်မရှင် နာမည် ထည့်ပါ"); return; }
+patients.push(name);
+patientsData.push({ extraPercent: 0 });
+recordsByIndex[patients.length-1]=[];
+input.value="";
+renderPatients();
+saveState();
+}
+
+function editPatient(idx, event){
+if (event) event.stopPropagation();
+var currentName = patients[idx];
+var newName = prompt("ကော်မရှင် နာမည် အသစ် ရိုက်ထည့်ပါ:", currentName);
+if (newName === null) return;
+newName = newName.trim();
+if (!newName){ alert("နာမည် ထည့်သွင်းပါ"); return; }
+patients[idx] = newName;
+textVouchers.forEach(tv => {
+    if (tv.patientIndex === idx) tv.patientName = newName;
+});
+if (current === idx){
+    document.getElementById("patient-title-in-header").innerText = newName;
+}
+renderPatients();
+saveState();
+}
+
+function deletePatient(idx, event){
+if (event) event.stopPropagation();
+if (!confirm('"' + patients[idx] + '" ကော်မရှင်နာမည်နှင့် သက်ဆိုင်သော စာရင်းများကို ဖျက်မှာ သေချာပါသလား?')) return;
+
+patients.splice(idx, 1);
+patientsData.splice(idx, 1);
+recordsByIndex.splice(idx, 1);
+
+vouchers = vouchers.filter(v => v.patientIndex !== idx).map(v => {
+    if (v.patientIndex > idx) v.patientIndex -= 1;
+    return v;
+});
+sentVouchers = sentVouchers.filter(v => v.patientIndex !== idx).map(v => {
+    if (v.patientIndex > idx) v.patientIndex -= 1;
+    return v;
+});
+textVouchers = textVouchers.filter(tv => tv.patientIndex !== idx).map(tv => {
+    if (tv.patientIndex > idx) tv.patientIndex -= 1;
+    return tv;
+});
+
+if (current === idx){
+    current = null;
+    document.getElementById("commission-selection-card").style.display="block";
+    document.getElementById("records-section").style.display="none";
+    document.getElementById("header-extra-controls").style.display="none";
+} else if (typeof current === "number" && current > idx){
+    current -= 1;
+}
+
+renderPatients();
+recalculateAutoGroups(true);
+}
+
+function renderPatients(){
+var list=document.getElementById("patient-list");
+list.innerHTML="";
+for(var i=0;i<patients.length;i++){
+var pill=document.createElement("span");
+pill.className="pill"+(current===i?" active":"");
+
+var nameSpan=document.createElement("span");
+nameSpan.className="pill-name";
+nameSpan.innerText=patients[i];
+nameSpan.onclick=(function(idx){ return function(){ selectPatient(idx); }; })(i);
+
+var editBtn=document.createElement("button");
+editBtn.className="pill-action";
+editBtn.innerText="ပြင်";
+editBtn.onclick=(function(idx){ return function(e){ editPatient(idx, e); }; })(i);
+
+var delBtn=document.createElement("button");
+delBtn.className="pill-action del";
+delBtn.innerText="ဖျက်";
+delBtn.onclick=(function(idx){ return function(e){ deletePatient(idx, e); }; })(i);
+
+pill.appendChild(nameSpan);
+pill.appendChild(editBtn);
+pill.appendChild(delBtn);
+list.appendChild(pill);
+}
+}
+
+function selectPatient(i){
+    current=i;
+    document.getElementById("patient-title-in-header").innerText = patients[i];
+    document.getElementById("commission-selection-card").style.display="none"; 
+    document.getElementById("records-section").style.display="flex"; 
+    document.getElementById("header-extra-controls").style.display="flex";
+    
+    if (!patientsData[i]) patientsData[i] = { extraPercent: 0 };
+    document.getElementById("extra-percent").value = patientsData[i].extraPercent || 0;
+
+    renderPatients(); 
+    renderRecords(); 
+    saveState();
+}
+
+function openPasteModal() {
+    if(current === null) { alert("အရင် ကော်မရှင် နာမည်ရွေးပါ"); return; }
+    document.getElementById("paste-group-select").value = "";
+    document.getElementById("paste-input-container").style.display = "none";
+    document.getElementById("paste-submit-btn").style.display = "none";
+    document.getElementById("paste-modal").classList.add("active");
+}
+
+function closePasteModal() {
+    document.getElementById("paste-modal").classList.remove("active");
+    document.getElementById("paste-text-input").value = "";
+}
+
+function onPasteGroupSelected() {
+    let groupVal = document.getElementById("paste-group-select").value;
+    if(groupVal) {
+        document.getElementById("paste-input-container").style.display = "block";
+        document.getElementById("paste-submit-btn").style.display = "block";
+    } else {
+        document.getElementById("paste-input-container").style.display = "none";
+        document.getElementById("paste-submit-btn").style.display = "none";
+    }
+}
+
+function processPastedText() {
+    let groupName = document.getElementById("paste-group-select").value;
+    let text = document.getElementById("paste-text-input").value.trim();
+    if(!groupName) { alert("အုပ်စု အရင်ရွေးပါ"); return; }
+    if(!text) { alert("စာသားများ ရိုက်ထည့်ပါ"); return; }
+
+    let now = new Date().toLocaleString("en-GB");
+    let commName = patients[current] || "";
+    let lines = text.split('\n');
+    let parsedRows = [];
+
+    lines.forEach(line => {
+        let cleanLine = line.trim();
+        if(!cleanLine) return;
+
+        let parts = cleanLine.split(/[\=\-\:]/);
+        if(parts.length >= 2) {
+            let num = parts[0].trim();
+            let val = parseFloat(parts[1].trim()) || 0;
+            if(num && val > 0) {
+                let v1 = null, v2 = null;
+                
+                if(groupName === "သုံးလုံး ဒဲ့") { v1 = val; }
+                else if(groupName === "သုံးလုံး တွတ်") { v2 = val; }
+                else if(groupName === "နှစ်လုံး ပေါ်") { v1 = val; }
+                else if(groupName === "နှစ်လုံး အောက်") { v2 = val; }
+                else if(groupName === "ဝက်ရော်") { v1 = val; }
+
+                parsedRows.push({ number: num, v1: v1, v2: v2 });
+            }
+        }
+    });
+
+    if(parsedRows.length === 0) {
+        alert("မှန်ကန်သော ပုံစံ (ဥပမာ: 123=1000) မတွေ့ရပါ။ စစ်ဆေးပြီး ပြန်ထည့်ပါ။");
+        return;
+    }
+
+    let textVoucherObj = {
+        patientIndex: current,
+        patientName: commName,
+        groupName: groupName,
+        content: text,
+        dateStr: now,
+        rows: parsedRows
+    };
+
+    textVouchers.unshift(textVoucherObj);
+    closePasteModal();
+    recalculateAutoGroups(true);
+    renderTextVouchers();
+    updateNumberGroupsScreen();
+    alert("အုပ်စု (" + groupName + ") ဆီသို့ ဂဏန်းစာရင်းများ အောင်မြင်စွာ ဝင်ရောက်သွားပါပြီ။");
+}
+
+function renderTextVouchers() {
+    let box = document.getElementById("text-voucher-list");
+    if(!box) return;
+    box.innerHTML = "";
+
+    if(textVouchers.length === 0) {
+        box.innerHTML = "<div style='text-align:center; padding:50px; color:#94a3b8; font-size:15px;'>Text ဘောင်ချာများ မရှိသေးပါ</div>";
+        return;
+    }
+
+    textVouchers.forEach((v, idx) => {
+        let div = document.createElement("div");
+        div.style = "background:white; border:1px solid #e2e8f0; border-radius:14px; padding:15px; margin-bottom:15px; box-shadow:0 4px 12px rgba(0,0,0,0.05); position:relative;";
+        
+        let totalVal = 0;
+        if(v.content) {
+            let lines = v.content.split('\n');
+            lines.forEach(line => {
+                let parts = line.split(/[\=\-\:]/);
+                if(parts.length >= 2) {
+                    let val = parseFloat(parts[1].trim()) || 0;
+                    totalVal += val;
+                }
+            });
+        }
+
+        div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color:#6d28d9; font-size:16px; font-weight:bold;">${v.patientName}</span> 
+                    <span style="background:#ede9fe; color:#6d28d9; padding:3px 10px; border-radius:8px; font-size:12px; font-weight:bold;">${v.groupName}</span>
+                </div>
+                <span style="font-size:11px; color:#94a3b8; font-weight:500;">${v.dateStr}</span>
+            </div>
+            
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px; margin-bottom:10px;">
+                <textarea readonly style="width:100%; height:160px; font-family:monospace; font-size:16px; border:none; background:transparent; resize:none; color:#334155; outline:none; box-sizing:border-box;">${v.content}</textarea>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
+                <span style="font-size:13px; font-weight:bold; color:#475569;">စုစုပေါင်း တန်ဖိုး:</span>
+                <span style="font-size:16px; font-weight:bold; color:#059669;">${totalVal.toLocaleString()}</span>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+                <button onclick="deleteTextVoucher(${idx})" style="background:#ef4444; color:white; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:4px;">ဖျက်မည်</button>
+            </div>
+        `;
+        box.appendChild(div);
+    });
+}
+
+function deleteTextVoucher(idx) {
+    if(confirm("ဒီ Text ဘောင်ချာကို ဖျက်မှာ သေချာပါသလား?")) {
+        textVouchers.splice(idx, 1);
+        recalculateAutoGroups(true);
+        renderTextVouchers();
+        alert("ဖျက်ပြီးပါပြီ။");
+    }
+}
+
+/* ---------- RECORDS + KEYPAD ---------- */
+function recalculateAutoGroups(shouldSave = true){
+    group3_v1=[]; group3_v2=[]; group2_v1=[]; group2_v2=[];
+
+    vouchers.forEach(function(v){
+        let pExtra = (v.patientIndex !== undefined && patientsData[v.patientIndex]) ? (patientsData[v.patientIndex].extraPercent || 0) : 0;
+        if(v && v.rows){ v.rows.forEach(function(rec){ addToAutoGroups(rec.number, rec.v1, rec.v2, pExtra, false); }); }
+    });
+
+    sentVouchers.forEach(function(v){
+        let pExtra = (v.patientIndex !== undefined && patientsData[v.patientIndex]) ? (patientsData[v.patientIndex].extraPercent || 0) : 0;
+        if(v && v.rows){ v.rows.forEach(function(rec){ addToAutoGroups(rec.number, rec.v1, rec.v2, pExtra, false); }); }
+    });
+
+    for(var pi=0; pi<recordsByIndex.length; pi++){
+        var list = recordsByIndex[pi] || [];
+        let pExtra = patientsData[pi] ? (patientsData[pi].extraPercent || 0) : 0;
+        for(var ri=0; ri<list.length; ri++){
+            var rec = list[ri];
+            if(rec && rec.number){ addToAutoGroups(rec.number, rec.v1, rec.v2, pExtra, false); }
+        }
+    }
+
+    textVouchers.forEach(function(tv){
+        let pExtra = (tv.patientIndex !== undefined && patientsData[tv.patientIndex]) ? (patientsData[tv.patientIndex].extraPercent || 0) : 0;
+        if(tv && tv.rows){
+            tv.rows.forEach(function(rec){
+                addToAutoGroups(rec.number, rec.v1, rec.v2, pExtra, false);
+            });
+        }
+    });
+
+    updateNumberGroupsScreen();
+    if (shouldSave) saveState();
+}
+
+function addToAutoGroups(number, v1, v2, pExtraPercent, shouldSave = false) {
+    number = String(number || "").trim();
+    var len = number.length;
+    
+    if (len === 3) {
+        if (v1 !== null && v1 !== undefined && !isNaN(v1)) {
+            let markupValue = v1 + (v1 * pExtraPercent / 100);
+            group3_v1.push(number + "=" + markupValue);
+        }
+        if (v2 !== null && v2 !== undefined && !isNaN(v2)) {
+            group3_v2.push(number + "=" + v2);
+        }
+    } else if (len === 2) {
+        if (v1 !== null && v1 !== undefined && !isNaN(v1)) group2_v1.push(number + "=" + v1);
+        if (v2 !== null && v2 !== undefined && !isNaN(v2)) group2_v2.push(number + "=" + v2);
+    }
+
+    if (shouldSave) { 
+        updateNumberGroupsScreen(); 
+        saveState(); 
+    }
+}
+
+function saveHalfPayList() {
+    let input = document.getElementById("half-pay-input").value;
+    halfPayList = input.split(',').map(n => n.trim()).filter(n => n !== "");
+    recalculateAutoGroups(true);
+    alert("လျော့ဂဏန်းများ သိမ်းဆည်းပြီးပါပြီ။");
+}
+
+function isHalfPay(num) {
+    return halfPayList.includes(String(num || "").trim());
+}
+
+/* ---------- LIMIT & GROUP SCREEN LOGIC ---------- */
+function switchGroupTab(num) {
+    activeGroupTab = num;
+    document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', (idx + 1) === num);
+    });
+    updateNumberGroupsScreen();
+}
+
+function updateLimitValue(val) {
+    groupLimits['col' + activeGroupTab] = parseInt(val, 10) || 0;
+    saveState();
+    updateNumberGroupsScreen();
+}
+
+function getLiveTotals(tabNum) {
+    const groupMap = { 1: group3_v1, 2: group3_v2, 3: group2_v1, 4: group2_v2 };
+    const colKey = 'col' + tabNum;
+    let totals = {};
+    
+    if (tabNum < 5) {
+        (groupMap[tabNum] || []).forEach(item => {
+            let [rawNum, rawVal] = item.split('=');
+            let num = String(rawNum || "").trim();
+            let value = parseFloat(rawVal) || 0;
+            if (!num) return;
+            
+            if (tabNum === 1) {
+                if (!isHalfPay(num)) {
+                    totals[num] = (totals[num] || 0) + value;
+                }
+            } else {
+                totals[num] = (totals[num] || 0) + value;
+            }
+        });
+    } else {
+        (groupMap[1] || []).forEach(item => {
+            let [rawNum, rawVal] = item.split('=');
+            let num = String(rawNum || "").trim();
+            if (num && isHalfPay(num)) {
+                totals[num] = (totals[num] || 0) + (parseFloat(rawVal) || 0);
+            }
+        });
+    }
+
+    numberGroups.forEach(g => {
+        let historyData = g[colKey] || "";
+        if (historyData) {
+            historyData.split('\n').forEach(line => {
+                let [rawNum, rawVal] = line.split('=');
+                let num = String(rawNum || "").trim();
+                let val = parseFloat(rawVal);
+                if (num && !isNaN(val)) totals[num] = (totals[num] || 0) - val;
+            });
+        }
+    });
+
+    for (let num in totals) { if (totals[num] <= 0) delete totals[num]; }
+    return totals;
+}
+
+function updateNumberGroupsScreen(){
+    const view = document.getElementById("single-group-view");
+    if(!view) return;
+    
+    var now=new Date();
+    let dh = document.getElementById("current-groups-date-header");
+    if(dh) dh.innerText=now.toLocaleString("en-GB");
+    
+    const currentLimit = groupLimits['col' + activeGroupTab] || 0;
+    let lInp = document.getElementById('current-group-limit');
+    if(lInp) lInp.value = currentLimit || "";
+
+    const titles = { 1: "သုံးလုံး ဒဲ့", 2: "သုံးလုံး တွတ်", 3: "နှစ်လုံး ပေါ်", 4: "နှစ်လုံး အောက်", 5: "ဝက်ရော်" };
+    let activeTitle = titles[activeGroupTab];
+    
+    let totals = getLiveTotals(activeGroupTab);
+    let normalLines = [], overLines = [], normalSum = 0, overSum = 0;
+    
+    for (let num in totals) {
+        let totalVal = totals[num];
+        if (currentLimit === 0 || currentLimit === "" || currentLimit === null) {
+            overLines.push(num + "=" + totalVal);
+            overSum += totalVal;
+        } else {
+            let normal = Math.min(totalVal, currentLimit);
+            let over = Math.max(0, totalVal - currentLimit);
+            if (normal > 0) { normalLines.push(num + "=" + normal); normalSum += normal; }
+            if (over > 0) { overLines.push(num + "=" + over); overSum += over; }
+        }
+    }
+
+    view.innerHTML = `
+        <div style="display: flex; gap: 6px; flex-grow: 1;">
+            <div class="groups-box" style="flex: 1; margin-top: 0; display: flex; flex-direction: column; padding: 6px;">
+                <h4 style="margin:0 0 5px; font-size:12px; color:#6d28d9; text-align:center;">${activeTitle} (Limit)</h4>
+                <textarea readonly style="width:100%; flex-grow:1; min-height:250px; font-size:17px; font-family:monospace; border:1px solid #ddd; padding:5px; border-radius:5px; box-sizing:border-box; background:#f5f5f5; color:#333;">${normalLines.join('\n')}</textarea>
+                <div style="margin-top:6px; background:#6d28d9; color:white; padding:8px 4px; border-radius:6px; text-align:center; font-weight:bold; font-size:14px;">Total: ${normalSum.toLocaleString()}</div>
+            </div>
+            <div class="groups-box" style="flex: 1; margin-top: 0; border-color:#ef4444; display: flex; flex-direction: column; padding: 6px;">
+                <h4 style="margin:0 0 5px; font-size:12px; color:#ef4444; text-align:center;">Over Limit</h4>
+                <textarea readonly style="width:100%; flex-grow:1; min-height:250px; font-size:17px; font-family:monospace; border:1px solid #ddd; padding:5px; border-radius:5px; color:#b91c1c; box-sizing:border-box; background:#f5f5f5;">${overLines.join('\n')}</textarea>
+                <div style="margin-top:6px; background:#ef4444; color:white; padding:8px 4px; border-radius:6px; text-align:center; font-weight:bold; font-size:14px;">Total: ${overSum.toLocaleString()}</div>
+            </div>
+        </div>
+    `;
+}
+
+function addRecord(){
+if(current===null){ alert("အရင် ကော်မရှင် နာမည်ရွေးပါ"); return; }
+if(!Array.isArray(recordsByIndex[current])) recordsByIndex[current] = [];
+var num=document.getElementById("num").value.trim();
+var v1Text=document.getElementById("v1").value.trim();
+var v2Text=document.getElementById("v2").value.trim();
+if(!num || num.length<2){ alert("ဂဏန်းရိုက်ပါ"); return; }
+
+function handleSlash(target){
+    var txt = (target==="v1")?v1Text:v2Text;
+    if(!txt || txt.indexOf("/")===-1) return false;
+    var parts = txt.split("/");
+    var f=parseInt(parts[0],10), s=parseInt(parts[1],10);
+    if (isNaN(f) && isNaN(s)) return false;
+    var perms = (num.length===3) ? getPermutationsOf3(num) : perm2(num);
+    perms.forEach(p => {
+        var r={number:p, v1:null, v2:null};
+        if(target==="v1") r.v1 = (p===num)?(isNaN(f)?null:f):(isNaN(s)?null:s);
+        else r.v2 = (p===num)?(isNaN(f)?null:f):(isNaN(s)?null:s);
+        recordsByIndex[current].push(r);
+    });
+    return true;
+}
+
+if(v1Text.indexOf("/")!==-1){ if(handleSlash("v1")){ finishAdd(); return; } }
+if(v2Text.indexOf("/")!==-1){ if(handleSlash("v2")){ finishAdd(); return; } }
+
+var v1 = v1Text==="" ? null : parseInt(v1Text,10);
+var v2 = v2Text==="" ? null : parseInt(v2Text,10);
+if (v1 !== null && isNaN(v1)) v1 = null;
+if (v2 !== null && isNaN(v2)) v2 = null;
+recordsByIndex[current].push({number:num,v1:v1,v2:v2});
+finishAdd();
+
+function finishAdd(){
+    document.getElementById("num").value="";
+    setActiveNumberInput(document.getElementById("num"));
+    renderRecords();
+    recalculateAutoGroups(true);
+}
+}
+
+function deleteRecord(idx){
+if(!Array.isArray(recordsByIndex[current])) return;
+recordsByIndex[current].splice(idx,1);
+renderRecords();
+recalculateAutoGroups(true);
+}
+
+function renderRecords(){
+var body=document.getElementById("records-table");
+body.innerHTML="";
+var sum1=0, sum2=0;
+var rows=recordsByIndex[current]||[];
+rows.forEach(function(r, i){
+    var tr=document.createElement("tr");
+    tr.innerHTML = `<td>${i+1}</td><td>${r.number}</td><td>${r.v1||''}</td><td>${r.v2||''}</td><td><button onclick="deleteRecord(${i})" style="background:#ef4444;color:white;border:none;padding:4px 6px;border-radius:6px;font-size:11px;">X</button></td>`;
+    body.appendChild(tr);
+    sum1+=(r.v1||0); sum2+=(r.v2||0);
+});
+document.getElementById("sum1").innerText=sum1.toLocaleString();
+document.getElementById("sum2").innerText=sum2.toLocaleString();
+document.getElementById("sumAll").innerText=(sum1+sum2).toLocaleString();
+var sc = document.querySelector('.records-scroll-container');
+if(sc) sc.scrollTop = sc.scrollHeight;
+}
+
+function setActiveNumberInput(el){
+document.querySelectorAll(".number-input").forEach(i => i.classList.remove("active"));
+activeNumberInput=el;
+if(el){ el.classList.add("active"); el.dataset.firstKey="true"; }
+}
+
+function setupKeypad(){
+document.querySelectorAll(".number-input").forEach(inp => {
+    inp.readOnly=true;
+    inp.onclick=function(){ setActiveNumberInput(this); };
+});
+document.querySelectorAll("#num-keypad button").forEach(btn => {
+    btn.onclick=function(){
+        var key=this.dataset.key, action=this.dataset.action;
+        if(!activeNumberInput) activeNumberInput=document.getElementById("num");
+        if(key){
+            if(activeNumberInput.id==="num"){
+                if(key==="00" && activeNumberInput.value.length>=2) return;
+                if(activeNumberInput.value.length<3) activeNumberInput.value+=key;
+                if(activeNumberInput.value.length===3) setActiveNumberInput(document.getElementById("v1"));
+            } else {
+                if(activeNumberInput.dataset.firstKey==="true" && key!=="/"){ activeNumberInput.value=key; activeNumberInput.dataset.firstKey="false"; }
+                else activeNumberInput.value+=key;
+            }
+        } else if(action==="clear"){ activeNumberInput.value=""; activeNumberInput.dataset.firstKey="true"; }
+        else if(action==="ok") addRecord();
+        else if(action==="round") handleRound();
+        else if(action==="m") handleMoveKey();
+    };
+});
+setActiveNumberInput(document.getElementById("num"));
+}
+
+function handleMoveKey(){
+    var n=document.getElementById("num"), v1=document.getElementById("v1"), v2=document.getElementById("v2");
+    if(activeNumberInput===n) setActiveNumberInput(v1);
+    else if(activeNumberInput===v1) setActiveNumberInput(v2);
+    else setActiveNumberInput(n);
+}
+
+function handleRound(){
+    if(current===null){ alert("အရင် ကော်မရှင် နာမည်ရွေးပါ"); return; }
+    if(!Array.isArray(recordsByIndex[current])) recordsByIndex[current] = [];
+    var num = document.getElementById("num").value.trim();
+    var v1Text = document.getElementById("v1").value.trim();
+    var v2Text = document.getElementById("v2").value.trim();
+    
+    if(num.length < 2) return;
+    
+    var val1 = v1Text === "" ? null : parseInt(v1Text, 10);
+    var val2 = v2Text === "" ? null : parseInt(v2Text, 10);
+    if (val1 !== null && isNaN(val1)) val1 = null;
+    if (val2 !== null && isNaN(val2)) val2 = null;
+    var perms = (num.length === 3) ? getPermutationsOf3(num) : perm2(num);
+    
+    perms.forEach(p => {
+        var r = { number: p, v1: null, v2: null };
+        if(num.length === 2) {
+            r.v1 = val1;
+            r.v2 = val2;
+        } else {
+            if(val1 !== null) r.v1 = val1;
+            else if(val2 !== null) r.v2 = val2;
+        }
+        recordsByIndex[current].push(r);
+    });
+    
+    document.getElementById("num").value = "";
+    setActiveNumberInput(document.getElementById("num"));
+    renderRecords();
+    recalculateAutoGroups(true);
+}
+
+/* ---------- VOUCHER ---------- */
+function makeVoucher(){
+    if(isMakingVoucher) return;
+    if(current===null || (recordsByIndex[current]||[]).length===0) return;
+    
+    isMakingVoucher = true;
+    var rows = recordsByIndex[current];
+    var buyer = document.getElementById("buyer-name").value || "Customer";
+    var commName = patients[current] || "";
+    var date = document.getElementById("entry-date-small").innerText;
+    var wrap = document.getElementById("voucher-preview");
+    
+    let rowsHTML = rows.map(r => {
+        let is2D = (String(r.number).trim().length === 2);
+        let v1_val = r.v1 ? Number(r.v1).toLocaleString() : "";
+        let v1_lab = (is2D && r.v1) ? "(ပေါ်)" : "";
+        let x_sign = "";
+        let v2_val = r.v2 ? Number(r.v2).toLocaleString() : "";
+        let v2_lab = (is2D && r.v2) ? "(အောက်)" : "";
+
+        return `
+            <div class="v-item-card">
+                <span class="v-num">${r.number}</span>
+                <div class="v-amount-grid">
+                    <span class="v-right">${v1_val}</span>
+                    <span class="v-label">${v1_lab}</span>
+                    <span class="v-x">${x_sign}</span>
+                    <span class="v-right">${v2_val}</span>
+                    <span class="v-label">${v2_lab}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    wrap.innerHTML = `
+        <div class="v-brand">Next3D Premium Digital Receipt</div>
+        <div style="text-align: center;"><div class="v-comm-name">Commission: ${commName}</div></div>
+        <div class="v-header-main">
+            <div class="v-buyer-name">${buyer}</div>
+            <div class="v-date">${date}</div>
+        </div>
+        <div class="v-body">${rowsHTML}</div>
+        <div class="v-total-section">
+            <span class="v-total-label">Grand Total</span>
+            <span class="v-total-value">${document.getElementById("sumAll").innerText}</span>
+        </div>
+        <div class="v-footer-msg">Thank you for choosing our service</div>
+    `;
+
+    wrap.style.display = "block";
+
+    html2canvas(wrap, {
+        backgroundColor: "#1e293b",
+        scale: 2,
+        logging: false,
+        useCORS: true
+    }).then(canvas => {
+        var newId = "v_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6);
+        vouchers.unshift({
+            id: newId,
+            patientIndex: current,
+            img: canvas.toDataURL("image/png",0.7),
+            rows: JSON.parse(JSON.stringify(rows)),
+            buyerName: buyer,
+            dateStr: date,
+            total: document.getElementById("sumAll").innerText
+        });
+        
+        recordsByIndex[current] = [];
+        document.getElementById("buyer-name").value = "";
+        renderRecords();
+        recalculateAutoGroups(true);
+        wrap.style.display = "none";
+        isMakingVoucher = false;
+        alert("ဘောင်ချာ အသစ် ထုတ်ပြီးပါပြီ။");
+    }).catch(err => {
+        console.error("Voucher render error:", err);
+        wrap.style.display = "none";
+        isMakingVoucher = false;
+        alert("ဘောင်ချာပုံ ထုတ်ရာတွင် အမှားဖြစ်သွားပါသည်။");
+    });
+}
+
+function renderVouchers(list, isSent){
+    ensureVoucherIds(list);
+    var box = document.getElementById(isSent ? "voucher-list-sent" : "voucher-list");
+    if(!box) return; box.innerHTML="";
+    if(list.length===0){ box.innerHTML="ဘောင်ချာ မရှိသေးပါ"; updateBtnState(isSent); return; }
+    var groups={};
+    for(var i=0; i<list.length; i++){ var idx=list[i].patientIndex; if(!groups[idx]) groups[idx]=[]; groups[idx].push(list[i]); }
+    for(var p=0; p<patients.length; p++){
+        if(!groups[p]) continue;
+        var gdiv=document.createElement("div"); gdiv.className="voucher-group open";
+        var header=document.createElement("div"); header.className="voucher-group-header";
+        header.style.background = isSent ? "#059669" : "#6d28d9";
+        header.innerHTML = `<div class="voucher-group-title">${patients[p]} (${groups[p].length})</div>`;
+        var body=document.createElement("div"); body.className="voucher-group-body"; body.style.display="block";
+        groups[p].forEach(v => {
+            var item=document.createElement("div");
+            item.className="voucher-item";
+            item.dataset.vid = v.id;
+            if(!isSent && selectedVoucherIds.includes(v.id)) item.classList.add("selected");
+
+            var img = document.createElement("img");
+            img.src = v.img;
+            img.className = "voucher-img";
+
+            var delBtn = document.createElement("button");
+            delBtn.className = "delete-voucher-btn";
+            delBtn.innerText = "X";
+            delBtn.onclick = function(ev){
+                ev.stopPropagation();
+                deleteVoucherById(v.id, isSent);
+            };
+
+            item.appendChild(img);
+            item.appendChild(delBtn);
+
+            if(!isSent){
+                item.onclick=function(){ toggleSelectionById(v.id, item); };
+            }
+            body.appendChild(item);
+        });
+        gdiv.appendChild(header); gdiv.appendChild(body); box.appendChild(gdiv);
+    }
+    updateBtnState(isSent);
+}
+
+function toggleSelectionById(vid, el){
+    var p = selectedVoucherIds.indexOf(vid);
+    if(p===-1){ selectedVoucherIds.push(vid); if(el) el.classList.add("selected"); }
+    else { selectedVoucherIds.splice(p,1); if(el) el.classList.remove("selected"); }
+    updateBtnState(false);
+}
+
+function updateBtnState(isSent){
+    var m=document.getElementById("move-selected-btn"), s=document.getElementById("share-selected-btn");
+    if(!m) return;
+    if(isSent){ m.style.display=s.style.display='none'; }
+    else { m.style.display=s.style.display='flex'; m.disabled=s.disabled=(selectedVoucherIds.length===0); }
+}
+
+function deleteVoucherById(vid, isSent){
+    if(!confirm("ဖျက်မလား?")) return;
+    if(isSent){
+        sentVouchers = sentVouchers.filter(v => v.id !== vid);
+        recalculateAutoGroups(true);
+        renderVouchers(sentVouchers, true);
+    } else {
+        vouchers = vouchers.filter(v => v.id !== vid);
+        selectedVoucherIds = selectedVoucherIds.filter(id => id !== vid);
+        recalculateAutoGroups(true);
+        renderVouchers(vouchers, false);
+    }
+}
+
+function moveSelectedVouchers(){
+    if (selectedVoucherIds.length === 0) return;
+    if (!confirm("ရွေးချယ်ထားသော ဘောင်ချာများကို မှတ်တမ်းထဲသို့ ရွှေ့မှာ သေချာပါသလား?")) return;
+
+    var remaining = [];
+    var toMove = [];
+    for (var i = 0; i < vouchers.length; i++){
+        if (selectedVoucherIds.includes(vouchers[i].id)){
+            toMove.push(vouchers[i]);
+        } else {
+            remaining.push(vouchers[i]);
+        }
+    }
+    vouchers = remaining;
+    for (var j = toMove.length - 1; j >= 0; j--){
+        sentVouchers.unshift(toMove[j]);
+    }
+    selectedVoucherIds = [];
+    recalculateAutoGroups(true);
+    renderVouchers(vouchers, false);
+    alert("မှတ်တမ်းထဲသို့ အောင်မြင်စွာ ရွှေ့ပြောင်းပြီးပါပြီ။");
+}
+
+function shareSelectedVouchers(){
+    var files = [];
+    for (var i = 0; i < selectedVoucherIds.length; i++){
+        var v = vouchers.find(item => item.id === selectedVoucherIds[i]);
+        if (!v || !v.img) continue;
+        var arr=v.img.split(','), mime=arr[0].match(/:(.*?);/)[1], bstr=atob(arr[1]), n=bstr.length, u8=new Uint8Array(n);
+        while(n--) u8[n]=bstr.charCodeAt(n);
+        files.push(new File([u8], "v_" + (i + 1) + ".png", {type:mime}));
+    }
+    if(files.length > 0 && navigator.share) navigator.share({files:files}).catch(() => {});
+}
+
+function submitNumberGroups() {
+    const i = activeGroupTab; 
+    const titles = { 1: "သုံးလုံး ဒဲ့", 2: "သုံးလုံး တွတ်", 3: "နှစ်လုံး ပေါ်", 4: "နှစ်လုံး အောက်", 5: "ဝက်ရော်" };
+    let activeTitle = titles[i];
+
+    let totals = getLiveTotals(i);
+    let currentLimit = groupLimits['col' + i] || 0;
+    let overData = [];
+    let hasOver = false;
+
+    for(let num in totals) {
+        let totalVal = totals[num];
+        
+        if (currentLimit === 0 || currentLimit === "" || currentLimit === null) {
+            overData.push({ num: num, val: totalVal });
+            hasOver = true;
+        } else if (totalVal > currentLimit) {
+            let over = totalVal - currentLimit;
+            overData.push({ num: num, val: over });
+            hasOver = true;
+        }
+    }
+
+    if (!hasOver) {
+        alert(activeTitle + " အတွက် တင်ရန် Over Limit မရှိပါ။");
+        return;
+    }
+
+    overData.sort((a, b) => b.val - a.val);
+
+    let existingCount = numberGroups.filter(g => g.groupTitle === activeTitle).length;
+    let fileNo = existingCount + 1;
+    let overLines = overData.map(d => d.num + "=" + d.val).join("\n");
+
+    let historyEntry = {
+        createdAt: new Date().toLocaleString("en-GB"),
+        groupTitle: activeTitle,
+        fileNumber: fileNo,
+        col1: "", col2: "", col3: "", col4: "", col5: ""
+    };
+    
+    historyEntry['col' + i] = overLines;
+
+    numberGroups.unshift(historyEntry);
+    saveState();
+    updateNumberGroupsScreen(); 
+    alert(activeTitle + " ဖိုင်နံပါတ် (" + fileNo + ") ကို မှတ်တမ်းတင်ပြီးပါပြီ။");
+}
+
+let historyFilter = "သုံးလုံး ဒဲ့"; 
+
+function secureCopy(elementId) {
+    const copyText = document.getElementById(elementId).value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyText).then(() => { alert("Copy ကူးယူပြီးပါပြီ။"); })
+        .catch(err => { fallbackCopyTextSelection(copyText); });
+    } else {
+        fallbackCopyTextSelection(copyText);
+    }
+}
+
+function fallbackCopyTextSelection(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+    textArea.style.top = "0";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+        document.execCommand('copy');
+        alert("Copy ကူးယူပြီးပါပြီ။");
+    } catch (err) {
+        alert("Copy ကူးရန် အခက်အခဲရှိနေပါသည်။");
+    }
+    document.body.removeChild(textArea);
+}
+
+function shareHistoryData(title, areaId, total) {
+    const val = document.getElementById(areaId).value;
+    const text = `--- ${title} ---\n\n${val}\n\nစုစုပေါင်း: ${total}`;
+    if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+    } else {
+        alert("သင့်ဖုန်း/Browser သည် Share လုပ်ခြင်းကို မပံ့ပိုးပါ။");
+    }
+}
+
+function deleteHistory(idx) {
+    if (confirm("ဒီမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?")) {
+        numberGroups.splice(idx, 1);
+        saveState();
+        renderHistory();
+        alert("ဖျက်ပြီးပါပြီ။");
+    }
+}
+
+function renderHistory() {
+    var box = document.getElementById("history-list");
+    if (!box) return; 
+    box.innerHTML = "";
+    
+    let filterUI = document.createElement("div");
+    filterUI.style = "display:flex; gap:5px; margin-bottom:15px; overflow-x:auto; padding:10px 5px; background:#f8fafc; border-radius:10px;";
+    ["သုံးလုံး ဒဲ့", "သုံးလုံး တွတ်", "နှစ်လုံး ပေါ်", "နှစ်လုံး အောက်", "ဝက်ရော်"].forEach(opt => {
+        let btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.style = `padding:8px 15px; border-radius:8px; border:1px solid #ddd; font-size:12px; cursor:pointer; white-space:nowrap; 
+                    ${historyFilter === opt ? 'background:#6d28d9; color:white;' : 'background:white; color:#374151;'}`;
+        btn.onclick = () => { historyFilter = opt; renderHistory(); };
+        filterUI.appendChild(btn);
+    });
+    box.appendChild(filterUI);
+
+    let colKeyMap = {
+        "သုံးလုံး ဒဲ့": "col1",
+        "သုံးလုံး တွတ်": "col2",
+        "နှစ်လုံး ပေါ်": "col3",
+        "နှစ်လုံး အောက်": "col4",
+        "ဝက်ရော်": "col5"
+    };
+    let targetCol = colKeyMap[historyFilter] || "col1";
+
+    let filteredData = numberGroups.filter(g => g[targetCol] && g[targetCol].trim() !== "");
+
+    if (filteredData.length === 0) {
+        box.innerHTML += `<div style="text-align:center; padding:40px; color:#9ca3af;">မှတ်တမ်း မရှိသေးပါ</div>`;
+        return;
+    }
+
+    filteredData.forEach(function(g) {
+        let realIdx = numberGroups.indexOf(g);
+        var item = document.createElement("div"); 
+        item.style = "background:white; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:10px; overflow:hidden;";
+        
+        var header = document.createElement("div");
+        header.style = "display:flex; justify-content:space-between; align-items:center; padding:15px; background:#ffffff; cursor:pointer; border-bottom: 1px solid #f1f5f9;";
+        header.onclick = function() {
+            let body = item.querySelector('.file-body');
+            body.style.display = (body.style.display === 'none') ? 'block' : 'none';
+        };
+
+        header.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="background:#6d28d9; color:white; width:35px; height:35px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:bold;">${g.fileNumber || '?'}</div>
+                <div style="display:flex; flex-direction:column;">
+                    <span style="font-weight:bold; color:#1e293b;">ဖိုင်နံပါတ် (${g.fileNumber || '?'})</span>
+                    <span style="font-size:11px; color:#94a3b8;">${g.createdAt}</span>
+                </div>
+            </div>
+            <div style="color:#6d28d9; font-size:20px;"></div>
+        `;
+        
+        let content = g[targetCol] || "";
+        let lines = content.trim().split('\n');
+        let sum = 0; 
+        lines.forEach(l => { 
+            let p = l.split('='); 
+            if(p[1]) sum += parseFloat(p[1]) || 0; 
+        });
+        
+        var body = document.createElement("div");
+        body.className = "file-body";
+        body.style = "padding:12px; display:none; background:#fcfcfc;"; 
+        body.innerHTML = `
+            <div style="height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; padding:10px;">
+                <textarea id="hist_at_${realIdx}" readonly 
+                    style="width:100%; height:100%; font-size:18px; font-family:monospace; border:none; background:transparent; resize:none; color:#334155;">${content}</textarea>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px; background:#f1f5f9; border-radius:8px;">
+                <span style="font-weight:bold;">စုစုပေါင်း: ${sum.toLocaleString()}</span>
+                <button onclick="deleteHistory(${realIdx})" style="color:#ef4444; background:none; border:none; font-size:12px; font-weight:bold;">ဖျက်မည်</button>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-top:10px;">
+                <button onclick="secureCopy('hist_at_${realIdx}')" style="flex:1; background:#059669; color:white; border:none; padding:8px 6px; border-radius:6px; font-size:12px; font-weight:bold;">Copy</button>
+                <button onclick="exportHistoryAsImage('${g.fileNumber}', '${g.groupTitle}', document.getElementById('hist_at_${realIdx}').value, '${g.createdAt}')" style="flex:1; background:#db2777; color:white; border:none; padding:8px 6px; border-radius:6px; font-size:12px; font-weight:bold;"> ပုံထုတ်</button>
+                <button onclick="shareHistoryData('${g.groupTitle}', 'hist_at_${realIdx}', ${sum})" style="flex:1; background:#3b82f6; color:white; border:none; padding:8px 6px; border-radius:6px; font-size:12px; font-weight:bold;">Share</button>
+            </div>
+        `;
+        
+        item.appendChild(header); 
+        item.appendChild(body); 
+        box.appendChild(item);
+    });
+}
+
+function toggleSentView(viewType) {
+    const salesView = document.getElementById('view-sales-summary');
+    const vouchersView = document.getElementById('view-vouchers-list');
+    const salesBtn = document.getElementById('btn-show-sales');
+    const vouchersBtn = document.getElementById('btn-show-vouchers');
+
+    if (viewType === 'sales') {
+        salesView.style.display = 'block';
+        vouchersView.style.display = 'none';
+        salesBtn.style.background = '#6d28d9'; salesBtn.style.color = 'white';
+        vouchersBtn.style.background = '#e5e7eb'; vouchersBtn.style.color = '#374151';
+        renderSalesSummary();
+    } else {
+        salesView.style.display = 'none';
+        vouchersView.style.display = 'block';
+        vouchersBtn.style.background = '#059669'; vouchersBtn.style.color = 'white';
+        salesBtn.style.background = '#e5e7eb'; salesBtn.style.color = '#374151';
+        renderVouchers(sentVouchers, true);
+    }
+}
+
+function renderSalesSummary() {
+    const listDiv = document.getElementById('sales-ledger-list');
+    listDiv.innerHTML = "";
+    if (sentVouchers.length === 0 && textVouchers.length === 0) {
+        listDiv.innerHTML = "<div style='text-align:center; padding:40px; color:#94a3b8;'>ဖိုင်တွဲများ မရှိသေးပါ</div>";
+        return;
+    }
+    let summary = {};
+
+    sentVouchers.forEach(v => {
+        let pName = patients[v.patientIndex] || "အမည်မသိ";
+        if (!summary[pName]) summary[pName] = { items: [], totalAmount: 0 };
+
+        let amt = parseInt(String(v.total || "0").replace(/,/g, ''), 10) || 0;
+        if (amt === 0 && Array.isArray(v.rows) && v.rows.length > 0) {
+            amt = v.rows.reduce((acc, r) => {
+                let v1Num = parseFloat(String(r.v1 || 0).replace(/,/g, '')) || 0;
+                let v2Num = parseFloat(String(r.v2 || 0).replace(/,/g, '')) || 0;
+                return acc + v1Num + v2Num;
+            }, 0);
+        }
+
+        summary[pName].items.push({ buyer: v.buyerName, amount: amt, date: v.dateStr });
+        summary[pName].totalAmount += amt;
+    });
+
+    textVouchers.forEach(tv => {
+        let pName = tv.patientName || patients[tv.patientIndex] || "အမည်မသိ";
+        if (!summary[pName]) summary[pName] = { items: [], totalAmount: 0 };
+        let tvTotal = 0;
+        if (tv.rows && tv.rows.length > 0) {
+            tv.rows.forEach(r => {
+                tvTotal += (parseFloat(r.v1) || 0) + (parseFloat(r.v2) || 0);
+            });
+        } else if (tv.content) {
+            tv.content.split('\n').forEach(line => {
+                let parts = line.split(/[\=\-\:]/);
+                if (parts.length >= 2) {
+                    tvTotal += parseFloat(parts[1].trim()) || 0;
+                }
+            });
+        }
+        summary[pName].items.push({
+            buyer: tv.groupName ? `Paste (${tv.groupName})` : "Paste စာရင်း",
+            amount: tvTotal,
+            date: tv.dateStr
+        });
+        summary[pName].totalAmount += tvTotal;
+    });
+
+    for (let pName in summary) {
+        let group = summary[pName];
+        let folder = document.createElement('div');
+        folder.style = "background:white; border:1px solid #d1d5db; border-radius:8px; margin-bottom:10px; overflow:hidden;";
+        let shareText = ` ${pName} ၏ စာရင်း\n` + group.items.map(i => ` ${i.buyer}: ${i.amount.toLocaleString()}`).join('\n') + `\n\nစုစုပေါင်း: ${group.totalAmount.toLocaleString()}`;
+        
+        folder.innerHTML = `
+            <div onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'" 
+                 style="padding:15px; background:#f3f4f6; display:flex; justify-content:space-between; cursor:pointer;">
+                <div style="font-weight:bold;"> ${pName} (${group.items.length} ဖိုင်)</div>
+                <div style="color:#6d28d9;">${group.totalAmount.toLocaleString()} </div>
+            </div>
+            <div style="display:none; padding:10px; border-top:1px solid #eee;">
+                ${group.items.map(i => `<div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #f9fafb;"><span>${i.buyer}</span><b>${i.amount.toLocaleString()}</b></div>`).join('')}
+                <div style="display:flex; gap:5px; margin-top:10px;">
+                    <button onclick="copyToClipboard(\`${shareText}\`)" style="flex:1; padding:8px; background:#10b981; color:white; border:none; border-radius:5px;">Copy</button>
+                    <button onclick="shareTextData(\`${shareText}\`)" style="flex:1; padding:8px; background:#3b82f6; color:white; border:none; border-radius:5px;">Share</button>
+                </div>
+            </div>`;
+        listDiv.appendChild(folder);
+    }
+}
+
+function copyToClipboard(text) {
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    alert("စာရင်းကို Copy ကူးပြီးပါပြီ။");
+}
+
+function shareTextData(text) {
+    if (navigator.share) {
+        navigator.share({ title: 'အရောင်းစာရင်း', text: text }).catch(() => {});
+    } else {
+        copyToClipboard(text);
+    }
+}
+
+/* ---------- WINNING CHECKER LOGIC ---------- */
+function check3DWinners(showMsg = true) {
+    let winNum = String(document.getElementById("win-3d").value || "").trim();
+    if (winNum.length !== 3) { if(showMsg) alert("၃ လုံးဂဏန်းရိုက်ပါ"); return; }
+    
+    localStorage.setItem('lastWin3D', winNum);
+    let perms = getPermutationsOf3(winNum); 
+    let winners = {};
+    let allVouchers = [...vouchers, ...sentVouchers];
+
+    allVouchers.forEach(v => {
+        let pName = patients[v.patientIndex] || "အမည်မသိ";
+        if (!winners[pName]) winners[pName] = { direct: 0, toot: 0 };
+        (v.rows || []).forEach(row => {
+            let rNum = String(row.number || "").trim();
+            if (rNum === winNum && row.v1) winners[pName].direct += (parseInt(row.v1, 10) || 0);
+            if (perms.includes(rNum) && row.v2) winners[pName].toot += (parseInt(row.v2, 10) || 0);
+        });
+    });
+
+    textVouchers.forEach(tv => {
+        let pName = tv.patientName || patients[tv.patientIndex] || "အမည်မသိ";
+        if (!winners[pName]) winners[pName] = { direct: 0, toot: 0 };
+        (tv.rows || []).forEach(row => {
+            let rNum = String(row.number || "").trim();
+            if (rNum === winNum && row.v1) winners[pName].direct += (parseInt(row.v1, 10) || 0);
+            if (perms.includes(rNum) && row.v2) winners[pName].toot += (parseInt(row.v2, 10) || 0);
+        });
+    });
+
+    displayStyledResults(winners, "3D", "winning-results-area-3d");
+}
+
+function check2DWinners(showMsg = true) {
+    let top = String(document.getElementById("win-2d-top").value || "").trim();
+    let bottom = String(document.getElementById("win-2d-bottom").value || "").trim();
+    
+    localStorage.setItem('lastWin2DTop', top);
+    localStorage.setItem('lastWin2DBottom', bottom);
+    
+    let winners = {};
+    let allVouchers = [...vouchers, ...sentVouchers];
+
+    allVouchers.forEach(v => {
+        let pName = patients[v.patientIndex] || "အမည်မသိ";
+        if (!winners[pName]) winners[pName] = { top: 0, bottom: 0 };
+        (v.rows || []).forEach(row => {
+            let rNum = String(row.number || "").trim();
+            if (top !== "" && rNum === top && row.v1) winners[pName].top += (parseInt(row.v1, 10) || 0);
+            if (bottom !== "" && rNum === bottom && row.v2) winners[pName].bottom += (parseInt(row.v2, 10) || 0);
+        });
+    });
+
+    textVouchers.forEach(tv => {
+        let pName = tv.patientName || patients[tv.patientIndex] || "အမည်မသိ";
+        if (!winners[pName]) winners[pName] = { top: 0, bottom: 0 };
+        (tv.rows || []).forEach(row => {
+            let rNum = String(row.number || "").trim();
+            if (top !== "" && rNum === top && row.v1) winners[pName].top += (parseInt(row.v1, 10) || 0);
+            if (bottom !== "" && rNum === bottom && row.v2) winners[pName].bottom += (parseInt(row.v2, 10) || 0);
+        });
+    });
+
+    displayStyledResults(winners, "2D", "winning-results-area-2d");
+}
+
+function displayStyledResults(winners, type, targetId) {
+    let area = document.getElementById(targetId);
+    if(!area) return;
+
+    let themeColor = (type === "3D") ? "#db2777" : "#059669";
+    let html = `
+    <div style="border:1px solid #f1f5f9; border-radius:10px; overflow:hidden; margin-top:10px;">
+        <div style="background:${themeColor}10; color:${themeColor}; padding:8px; font-weight:bold; text-align:center; font-size:13px; border-bottom:1px solid #f1f5f9;">
+            ${type} ရလဒ်စာရင်း
+        </div>
+        <table style="width:100%; border-collapse:collapse; background:white; font-size:14px;">
+            <tr style="color:#94a3b8; border-bottom:1px solid #f8fafc; font-size:12px;">
+                <th align="left" style="padding:10px;">အမည်</th>
+                <th align="center">အမျိုးအစား</th>
+                <th align="right" style="padding:10px;">ပေါက်ကြေး</th>
+            </tr>`;
+            
+    let has = false;
+    for (let p in winners) {
+        let w = winners[p];
+        if (type === "3D") {
+            if (w.direct > 0) { html += renderWinnerRow(p, "ဒဲ့", w.direct.toLocaleString(), "#ef4444"); has = true; }
+            if (w.toot > 0) { html += renderWinnerRow(p, "တွတ်", w.toot.toLocaleString(), "#8b5cf6"); has = true; }
+        } else {
+            if (w.top > 0) { html += renderWinnerRow(p, "ပေါ်", w.top.toLocaleString(), "#10b981"); has = true; }
+            if (w.bottom > 0) { html += renderWinnerRow(p, "အောက်", w.bottom.toLocaleString(), "#3b82f6"); has = true; }
+        }
+    }
+    
+    if(!has) html += `<tr><td colspan="3" align="center" style="padding:20px; color:#cbd5e1;">ပေါက်သူမရှိပါ</td></tr>`;
+    area.innerHTML = html + `</table></div>`;
+}
+
+function renderWinnerRow(name, label, amt, color) {
+    return `<tr style="border-bottom:1px solid #f8fafc;">
+        <td style="padding:10px;"><b>${name}</b></td>
+        <td align="center"><span style="background:${color}15; color:${color}; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">${label}</span></td>
+        <td align="right" style="padding:10px; font-weight:bold; color:#334155;">${amt}</td>
+    </tr>`;
+}
+
+function clearWinnerData(type) {
+    if (confirm(type + " စာရင်းကို ဖျက်မှာ သေချာပါသလား?")) {
+        if (type === '3D') {
+            localStorage.removeItem('lastWin3D');
+            document.getElementById("win-3d").value = "";
+            document.getElementById("winning-results-area-3d").innerHTML = "";
+        } else {
+            localStorage.removeItem('lastWin2DTop'); 
+            localStorage.removeItem('lastWin2DBottom');
+            document.getElementById("win-2d-top").value = ""; 
+            document.getElementById("win-2d-bottom").value = "";
+            document.getElementById("winning-results-area-2d").innerHTML = "";
+        }
+    }
+}
+
+async function exportHistoryAsImage(fileNumber, groupTitle, contentStr, defaultDateStr) {
+    let commissionName = prompt("ကျေးဇူးပြု၍ တာဝန်ခံ ကော်မရှင်နာမည်ကို ထည့်သွင်းပါ:", "");
+    if (commissionName === null) return;
+
+    let now = new Date();
+    let currentDateTimeStr = now.toLocaleString("en-GB", { 
+        day: '2-digit', month: '2-digit', year: 'numeric', 
+        hour: '2-digit', minute: '2-digit', second: '2-digit' 
+    });
+
+    let lines = contentStr.trim().split('\n').filter(l => l.trim() !== "");
+    let allItems = [];
+
+    lines.forEach((line) => {
+        let parts = line.split('=');
+        let numVal = parts[0] ? parts[0].trim() : "";
+        let valNum = parts[1] ? parseFloat(parts[1].trim()) || 0 : 0;
+        allItems.push({ num: numVal, val: valNum });
+    });
+
+    let ITEMS_PER_PAGE = 80; 
+    let totalPages = Math.ceil(allItems.length / ITEMS_PER_PAGE);
+    if (totalPages === 0) totalPages = 1;
+
+    let generatedPages = [];
+
+    for (let page = 0; page < totalPages; page++) {
+        let pageItems = allItems.slice(page * ITEMS_PER_PAGE, (page + 1) * ITEMS_PER_PAGE);
+
+        let container = document.createElement('div');
+        container.style.position = 'absolute';
+        container.style.left = '-9999px';
+        container.style.top = '0';
+        container.style.width = '550px';
+        container.style.padding = '20px';
+        container.style.background = '#ffffff';
+        container.style.fontFamily = "'Caveat', cursive, sans-serif";
+        container.style.color = '#1e40af';
+        container.style.borderRadius = '16px';
+
+        let col1 = [], col2 = [], col3 = [], col4 = [];
+        let sum1 = 0, sum2 = 0, sum3 = 0, sum4 = 0;
+
+        pageItems.forEach((item, index) => {
+            let formattedItem = `${item.num}=${item.val.toLocaleString()}`;
+            let rem = index % 4;
+            if (rem === 0) { col1.push(formattedItem); sum1 += item.val; }
+            else if (rem === 1) { col2.push(formattedItem); sum2 += item.val; }
+            else if (rem === 2) { col3.push(formattedItem); sum3 += item.val; }
+            else { col4.push(formattedItem); sum4 += item.val; }
+        });
+
+        let maxLen = Math.max(col1.length, col2.length, col3.length, col4.length);
+        let tableRowsHTML = '';
+        for (let i = 0; i < maxLen; i++) {
+            tableRowsHTML += `
+                <tr>
+                    <td style="padding:6px 4px; border-bottom:1px solid #f1f5f9; font-size:24px; font-weight:600; color:#1e40af; width:25%;"><b>${col1[i] || ''}</b></td>
+                    <td style="padding:6px 4px; border-bottom:1px solid #f1f5f9; font-size:24px; font-weight:600; color:#1e40af; width:25%;"><b>${col2[i] || ''}</b></td>
+                    <td style="padding:6px 4px; border-bottom:1px solid #f1f5f9; font-size:24px; font-weight:600; color:#1e40af; width:25%;"><b>${col3[i] || ''}</b></td>
+                    <td style="padding:6px 4px; border-bottom:1px solid #f1f5f9; font-size:24px; font-weight:600; color:#1e40af; width:25%;"><b>${col4[i] || ''}</b></td>
+                </tr>
+            `;
+        }
+
+        let pageGrandTotal = sum1 + sum2 + sum3 + sum4;
+        let pageIndicator = totalPages > 1 ? ` (${page + 1})` : ``;
+
+        container.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div>
+                    <div style="font-size:26px; font-weight:bold; color:#1e40af;">${commissionName} ${pageIndicator}</div>
+                    <div style="font-size:18px; color:#1e40af; margin-top:2px;">${groupTitle} (ဖိုင် #${fileNumber})</div>
+                </div>
+                <div style="font-size:18px; color:#1e40af; font-weight:bold; text-align:right;">${currentDateTimeStr}</div>
+            </div>
+            
+            <table style="width:100%; border-collapse:collapse; text-align:left; margin-bottom:15px; table-layout:fixed;">
+                <tbody>
+                    ${tableRowsHTML}
+                </tbody>
+                <tfoot>
+                    <tr style="font-weight:bold; color:#1e40af; background:#f8fafc;">
+                        <td style="padding:8px 3px; border-top:2px solid #e2e8f0; font-size:20px;">Tot=${sum1.toLocaleString()}</td>
+                        <td style="padding:8px 3px; border-top:2px solid #e2e8f0; font-size:20px;">Tot=${sum2.toLocaleString()}</td>
+                        <td style="padding:8px 3px; border-top:2px solid #e2e8f0; font-size:20px;">Tot=${sum3.toLocaleString()}</td>
+                        <td style="padding:8px 3px; border-top:2px solid #e2e8f0; font-size:20px;">Tot=${sum4.toLocaleString()}</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div style="margin-top:15px; padding:15px; background:#f8fafc; border-radius:10px; display:flex; justify-content:space-between; align-items:center; border:1px solid #e2e8f0;">
+                <div style="font-size:22px; font-weight:bold; color:#1e40af;">Total Gross Amount:</div>
+                <div style="font-size:28px; font-weight:bold; color:#6d28d9;">${pageGrandTotal.toLocaleString()}</div>
+            </div>
+        `;
+
+        document.body.appendChild(container);
+
+        try {
+            let canvas = await html2canvas(container, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+            document.body.removeChild(container);
+            
+            let dataUrl = canvas.toDataURL('image/png');
+            let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            let fileName = totalPages > 1 ? `Record_${fileNumber}_${page + 1}.png` : `Record_${fileNumber}.png`;
+            let file = new File([blob], fileName, { type: 'image/png' });
+
+            generatedPages.push({ dataUrl, file });
+        } catch (err) {
+            console.error("Canvas Error:", err);
+            if (container.parentNode) document.body.removeChild(container);
+        }
+    }
+
+    if (generatedPages.length > 0) {
+        showMultiImagePreviewModal(generatedPages, groupTitle, fileNumber);
+    }
+}
+
+function showMultiImagePreviewModal(pages, groupTitle, fileNumber) {
+    let oldModal = document.getElementById('image-preview-modal');
+    if (oldModal) oldModal.remove();
+
+    let modal = document.createElement('div');
+    modal.id = 'image-preview-modal';
+    modal.style = "position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; display:flex; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;";
+    
+    let imagesHTML = '';
+    pages.forEach((p, index) => {
+        imagesHTML += `
+            <div style="margin-bottom:15px; background:white; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+                <div style="font-weight:bold; font-size:13px; color:#475569; margin-bottom:6px; text-align:left;">ပုံစံ - စာမျက်နှာ (${index + 1}/${pages.length})</div>
+                <img src="${p.dataUrl}" style="max-width:100%; border-radius:6px; display:block;">
+            </div>
+        `;
+    });
+
+    modal.innerHTML = `
+        <div style="background:white; border-radius:14px; width:100%; max-width:420px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+            <div style="padding:12px 16px; background:#6d28d9; color:white; font-weight:bold; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:15px;">ပုံများ ကြည့်ရှုခြင်း (${pages.length} ပုံ)</span>
+                <button onclick="document.getElementById('image-preview-modal').remove()" style="background:none; border:none; color:white; font-size:18px; cursor:pointer; font-weight:bold;"></button>
+            </div>
+            <div style="padding:15px; overflow-y:auto; flex-grow:1; text-align:center; background:#f1f5f9;">
+                ${imagesHTML}
+            </div>
+            <div style="padding:12px 16px; background:white; border-top:1px solid #e2e8f0; display:flex; gap:10px;">
+                <button id="modal-close-btn" style="flex:1; background:#9ca3af; color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px;">ပိတ်မည်</button>
+                <button id="modal-share-btn" style="flex:2; background:#059669; color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px;"> ပုံအားလုံး ပို့မည် (${pages.length} ပုံ)</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    document.getElementById('modal-close-btn').onclick = () => modal.remove();
+    document.getElementById('modal-share-btn').onclick = async () => {
+        let filesList = pages.map(p => p.file);
+        
+        if (navigator.canShare && navigator.canShare({ files: filesList })) {
+            try {
+                await navigator.share({
+                    files: filesList,
+                    title: 'Over Limit Record',
+                    text: `${groupTitle} (ဖိုင် #${fileNumber}) - စုစုပေါင်း (${pages.length}) ပုံ`
+                });
+            } catch (err) {
+                console.log('Share canceled', err);
+            }
+        } else {
+            pages.forEach((p, idx) => {
+                let link = document.createElement('a');
+                link.download = `Record_${fileNumber}_Page_${idx + 1}.png`;
+                link.href = p.dataUrl;
+                link.click();
+            });
+        }
+        modal.remove();
+    };
+}
+</script>
+
+<!-- Independent local owner authentication; no old service connection -->
+<script>
+const OWNER_KEY = 'next3d_local_owner_v1';
+function ownerHex(bytes) { return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,'0')).join(''); }
+async function ownerDigest(password, salt) {
+    const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+    const bytes = Uint8Array.from(salt.match(/.{2}/g), s => parseInt(s,16));
+    return ownerHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:bytes,iterations:600000,hash:'SHA-256'},key,256));
+}
+function startAuthListener() {
+    const form = document.getElementById('owner-form');
+    const pw = document.getElementById('owner-password');
+    const confirmPw = document.getElementById('owner-confirm');
+    const submit = document.getElementById('owner-submit');
+    const status = document.getElementById('act-waiting');
+    if (!window.isSecureContext || !window.crypto || !crypto.subtle) {
+        status.textContent = 'HTTPS သို့မဟုတ် localhost ဖြင့် ဖွင့်ပါ။';
+        submit.disabled = true; return;
+    }
+    let owner;
+    try { owner = JSON.parse(localStorage.getItem(OWNER_KEY)); }
+    catch(e) { status.textContent = 'Password setting ဖတ်မရပါ။'; submit.disabled=true; return; }
+    if (owner && (typeof owner.salt !== 'string' || !/^[a-f0-9]{32}$/.test(owner.salt) || !/^[a-f0-9]{64}$/.test(owner.hash))) {
+        status.textContent = 'Password setting မှားယွင်းနေပါသည်။'; submit.disabled=true; return;
+    }
+    const setup = !owner;
+    document.getElementById('owner-instruction').textContent = setup ? 'ပထမဆုံး အသုံးပြုရန် ကိုယ်ပိုင် Password သတ်မှတ်ပါ (အနည်းဆုံး ၆ လုံး)။' : 'ကိုယ်ပိုင် Password ဖြင့် ဝင်ပါ။';
+    pw.autocomplete = setup ? 'new-password' : 'current-password';
+    confirmPw.style.display = setup ? 'block' : 'none';
+    confirmPw.required = setup;
+    submit.textContent = setup ? 'Password သတ်မှတ်ပြီး ဝင်ရန်' : 'ဝင်ရန်';
+    form.addEventListener('submit', async e => {
+        e.preventDefault(); status.textContent = '';
+        if (pw.value.length < 6) { status.textContent = 'Password အနည်းဆုံး ၆ လုံး ထည့်ပါ။'; return; }
+        if (setup && pw.value !== confirmPw.value) { status.textContent = 'Password နှစ်ခု မတူပါ။'; return; }
+        submit.disabled = true;
+        try {
+            if (setup) {
+                if (localStorage.getItem(OWNER_KEY)) { location.reload(); return; }
+                const salt = ownerHex(crypto.getRandomValues(new Uint8Array(16)));
+                const hash = await ownerDigest(pw.value,salt);
+                localStorage.setItem(OWNER_KEY,JSON.stringify({salt,hash}));
+            } else if (await ownerDigest(pw.value,owner.salt) !== owner.hash) {
+                status.textContent = 'Password မှားနေပါသည်။'; return;
+            }
+            pw.value = ''; confirmPw.value = '';
+            document.getElementById('activation-gate').style.display = 'none';
+            document.getElementById('original-software-container').style.display = 'block';
+        } catch(e) { status.textContent = 'Password စနစ် အလုပ်မလုပ်ပါ။ Browser setting စစ်ဆေးပါ။'; }
+        finally { submit.disabled = false; }
+    });
+}
+</script>
+
+</body>
+</html>
